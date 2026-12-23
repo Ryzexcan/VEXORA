@@ -22,6 +22,7 @@ import java.util.Set;
 public class Ek implements ClientModInitializer {
     private static final Set<String> LISTS = Set.of("com.vexora.MenuScreen", "com.vexora.AccountScreen", "com.vexora.PacksScreen");
 
+    private static net.minecraft.client.network.ServerInfo lastServer;
     private static String iconFor = "";
     private static net.minecraft.util.Identifier icon;
 
@@ -80,6 +81,13 @@ public class Ek implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (mc.getCurrentServerEntry() != null) lastServer = mc.getCurrentServerEntry();
+        });
+        HudRenderCallback.EVENT.register((c, delta) -> {
+            var mc = MinecraftClient.getInstance();
+            if (!mc.options.hudHidden && !mc.options.debugEnabled && !(mc.currentScreen instanceof HudScreen)) EkHud.render(c, false);
+        });
         PackScreen.register();
         String[] lastFx = {""};
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -118,18 +126,15 @@ public class Ek implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             String name = screen.getClass().getName();
             if (name.equals("com.vexora.MenuScreen") || name.equals("com.vexora.VexoraPauseScreen") || screen instanceof GameMenuScreen)
-                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("VEXORA Ek"),
-                        x -> mc.setScreen(new SettingsScreen(screen))).dimensions(2, h - 22, 70, 20).build());
-            if (name.equals("com.vexora.MenuScreen") || name.equals("com.vexora.VexoraPauseScreen") || screen instanceof GameMenuScreen)
-                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Makrolar"),
-                        x -> mc.setScreen(new MacroScreen(screen))).dimensions(74, h - 22, 60, 20).build());
-            if (name.equals("com.vexora.MenuScreen") || name.equals("com.vexora.VexoraPauseScreen") || screen instanceof GameMenuScreen)
-                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("View Model"),
-                        x -> mc.setScreen(new SliderScreen(screen, "View Model", SliderScreen.VIEW)))
-                        .dimensions(136, h - 22, 66, 20).build());
-            if (name.equals("com.vexora.PacksScreen") || name.equals("com.vexora.MenuScreen"))
-                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("+ Paketler"),
-                        x -> mc.setScreen(new PackScreen(screen))).dimensions(204, h - 22, 66, 20).build());
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Daha Fazla"),
+                        x -> mc.setScreen(new MoreScreen(screen))).dimensions(2, h - 22, 76, 20).build());
+            if (screen instanceof net.minecraft.client.gui.screen.DisconnectedScreen && lastServer != null) {
+                var info = lastServer;
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Tekrar Bağlan"),
+                        x -> net.minecraft.client.gui.screen.ConnectScreen.connect(screen, mc,
+                                net.minecraft.client.network.ServerAddress.parse(info.address), info, false))
+                        .dimensions(w / 2 - 75, h - 30, 150, 20).build());
+            }
             if (!LISTS.contains(screen.getClass().getName())) return;
             Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("▲"),
                     b -> screen.mouseScrolled(w / 2.0, h / 2.0, 1)).dimensions(w - 26, h / 2 - 28, 24, 24).build());

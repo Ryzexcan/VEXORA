@@ -15,10 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class NeonMixin {
     @Unique
     private static int vexoraNeon(int border) {
-        double t = (Math.sin(System.currentTimeMillis() / 700.0) + 1) / 2;
-        int r = (int) (190 - 130 * t), g = (int) (80 + 60 * t);
-        int alpha = Math.max(border >>> 24, 0xC0);
-        return alpha << 24 | r << 16 | g << 8 | 255;
+        // quiet outlines; only the selected or hovered element keeps a clear one
+        return (border >>> 24) >= 0xF0 ? 0xFF9F85FF : 0x228B7BD8;
     }
 
     @ModifyVariable(method = {"boxBorder", "pill"}, at = @At("HEAD"), argsOnly = true, ordinal = 6, remap = false)
