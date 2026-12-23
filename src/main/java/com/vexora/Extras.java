@@ -17,7 +17,7 @@ public class Extras {
             return;
         }
         int sat = VexoraClient.index("sat");
-        boolean blur = VexoraClient.on("Motion Blur");
+        boolean blur = VexoraClient.on("Hareket Bulanıklığı");
         String want = sat == 0 && !blur ? "" : "fx_" + sat + (blur ? 1 : 0);
         String key = want.isEmpty() ? "" : want + mc.options.getPerspective();
         if (!key.equals(fx)) {
@@ -40,7 +40,7 @@ public class Extras {
     private static void freecam(MinecraftClient mc) {
         var server = mc.getServer();
         if (server == null || mc.player == null) return;
-        boolean want = VexoraClient.on("Freecam");
+        boolean want = VexoraClient.on("Serbest Kamera");
         String saved = VexoraClient.config.getProperty("freecam." + server.getSaveProperties().getLevelName());
         if (want == (saved != null)) return;
         String slot = "freecam." + server.getSaveProperties().getLevelName();

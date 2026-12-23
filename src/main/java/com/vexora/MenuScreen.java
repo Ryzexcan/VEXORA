@@ -11,12 +11,12 @@ public class MenuScreen extends Screen {
     private static final String[] TABS = {"HUD", "PvP", "Atmosfer", "Görünüm", "FPS", "Araçlar"};
     /** An entry starting with @ is a multi-choice setting. */
     private static final String[][] CARDS = {
-            {"FPS", "CPS", "Koordinat", "Yön", "Ping", "Hız", "Saat", "Gün", "Sunucu", "RAM", "Tuşlar", "Efektler", "Blok Adı", "Eşya Sayacı", "Ölüm Bilgisi", "At Bilgisi"},
-            {"Zırh", "Zırh Barı", "Saldırı Göstergesi", "Hitbox", "Hedef Canı", "TNT Sayacı", "Totem Sayacı", "@cross", "@color", "@size"},
-            {"@time", "@sat", "@fog", "Yağmur Kapat", "Parlak Görüş", "Motion Blur"},
-            {"Zırh Gizle", "Elytra Gizle", "Blok Çerçevesi", "Boss Bar Kapat", "Skor Kapat", "Bildirim Kapat", "Sarsıntı Kapat", "Ateş Kapat", "Otomatik HUD Gizle", "Özel Ana Menü"},
+            {"FPS", "Tıklama Hızı", "Koordinat", "Yön", "Gecikme", "Hız", "Saat", "Gün", "Sunucu", "Bellek", "Tuşlar", "Efektler", "Blok Adı", "Eşya Sayacı", "Ölüm Bilgisi", "At Bilgisi"},
+            {"Zırh", "Zırh Barı", "Saldırı Göstergesi", "Vuruş Kutusu", "Hedef Canı", "TNT Sayacı", "Totem Sayacı", "@cross", "@color", "@size"},
+            {"@time", "@sat", "@fog", "Yağmur Kapat", "Parlak Görüş", "Hareket Bulanıklığı"},
+            {"Zırh Gizle", "Elitra Gizle", "Blok Çerçevesi", "Boss Bar Kapat", "Skor Kapat", "Bildirim Kapat", "Sarsıntı Kapat", "Ateş Kapat", "Otomatik HUD Gizle", "Özel Ana Menü"},
             {"FPS Modu"},
-            {"Zoom", "Freecam", "Otomatik Koşu", "Otomatik Eğilme", "Koşu Yazısı", "İşaret Noktası", "Düşürme Kilidi"}};
+            {"Yakınlaştır", "Serbest Kamera", "Otomatik Koşu", "Otomatik Eğilme", "Koşu Yazısı", "İşaret Noktası", "Düşürme Kilidi"}};
     private static final Item[][] ICONS = {
             {Items.CLOCK, Items.STONE_BUTTON, Items.MAP, Items.COMPASS, Items.REPEATER, Items.FEATHER, Items.CLOCK, Items.SUNFLOWER, Items.ENDER_PEARL, Items.REDSTONE, Items.LEVER, Items.POTION, Items.GRASS_BLOCK, Items.CHEST, Items.SKELETON_SKULL, Items.SADDLE},
             {Items.DIAMOND_CHESTPLATE, Items.IRON_CHESTPLATE, Items.DIAMOND_SWORD, Items.GLASS, Items.APPLE, Items.TNT, Items.TOTEM_OF_UNDYING, Items.TARGET, Items.AMETHYST_SHARD, Items.STICK},

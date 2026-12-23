@@ -26,14 +26,14 @@ import java.nio.file.*;
 import java.util.*;
 
 public class VexoraClient implements ClientModInitializer {
-    public static final String[] MODS = {"FPS", "CPS", "Koordinat", "Yön", "Ping", "Hız", "Saat", "Gün",
-            "Sunucu", "RAM", "Tuşlar", "Zırh", "Efektler", "Koşu Yazısı",
-            "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Zoom", "Yağmur Kapat",
+    public static final String[] MODS = {"FPS", "Tıklama Hızı", "Koordinat", "Yön", "Gecikme", "Hız", "Saat", "Gün",
+            "Sunucu", "Bellek", "Tuşlar", "Zırh", "Efektler", "Koşu Yazısı",
+            "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Yakınlaştır", "Yağmur Kapat",
             "Hedef Canı", "Blok Adı", "TNT Sayacı", "Totem Sayacı", "Eşya Sayacı", "Ölüm Bilgisi", "İşaret Noktası", "At Bilgisi",
-            "Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "Sis Kapat", "Bildirim Kapat", "Boss Bar Kapat", "Skor Kapat",
-            "Saldırı Göstergesi", "Zırh Barı", "Otomatik HUD Gizle", "Zırh Gizle", "Elytra Gizle", "Motion Blur", "FPS Modu", "Freecam", "Özel Ana Menü"};
-    private static final Set<String> OFF = Set.of("Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "İşaret Noktası", "Yağmur Kapat",
-            "Zırh Gizle", "Elytra Gizle", "Motion Blur", "FPS Modu", "Freecam", "Otomatik HUD Gizle", "Zırh Barı");
+            "Vuruş Kutusu", "Blok Çerçevesi", "Düşürme Kilidi", "Sis Kapat", "Bildirim Kapat", "Boss Bar Kapat", "Skor Kapat",
+            "Saldırı Göstergesi", "Zırh Barı", "Otomatik HUD Gizle", "Zırh Gizle", "Elitra Gizle", "Hareket Bulanıklığı", "FPS Modu", "Serbest Kamera", "Özel Ana Menü"};
+    private static final Set<String> OFF = Set.of("Vuruş Kutusu", "Blok Çerçevesi", "Düşürme Kilidi", "İşaret Noktası", "Yağmur Kapat",
+            "Zırh Gizle", "Elitra Gizle", "Hareket Bulanıklığı", "FPS Modu", "Serbest Kamera", "Otomatik HUD Gizle", "Zırh Barı");
     public static String death;
     private boolean boxes;
     public static final String[][] CHOICES = {
@@ -82,19 +82,19 @@ public class VexoraClient implements ClientModInitializer {
             catch (IOException e) { System.err.println("Ayar okunamadı: " + e); }
         }
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding("VEXORA Menü", GLFW.GLFW_KEY_RIGHT_SHIFT, "VEXORA CLIENT"));
-        KeyBinding zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("Zoom", GLFW.GLFW_KEY_C, "VEXORA CLIENT"));
+        KeyBinding zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("Yakınlaştır", GLFW.GLFW_KEY_C, "VEXORA CLIENT"));
 
-        config.setProperty("Freecam", "false");
+        config.setProperty("Serbest Kamera", "false");
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (on("Özel Ana Menü") && mc.currentScreen != null && mc.currentScreen.getClass() == TitleScreen.class)
                 mc.setScreen(new VexoraTitle());
             Extras.tick(mc);
-            zooming = on("Zoom") && zoom.isPressed();
+            zooming = on("Yakınlaştır") && zoom.isPressed();
             while (menu.wasPressed()) mc.setScreen(new MenuScreen(null));
             if (mc.player == null) return;
             if (mc.player.isDead()) death = mc.player.getBlockPos().toShortString();
-            if (on("Hitbox") != boxes) {
-                boxes = on("Hitbox");
+            if (on("Vuruş Kutusu") != boxes) {
+                boxes = on("Vuruş Kutusu");
                 mc.getEntityRenderDispatcher().setRenderHitboxes(boxes);
             }
             sprinted = hold(mc.options.sprintKey, on("Otomatik Koşu"), sprinted);

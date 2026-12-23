@@ -107,10 +107,10 @@ public class Hud {
         var me = mc.player;
         switch (name) {
             case "FPS": return "FPS: " + mc.getCurrentFps();
-            case "CPS": return "CPS: " + VexoraClient.left.size() + " | " + VexoraClient.right.size();
+            case "Tıklama Hızı": return "CPS: " + VexoraClient.left.size() + " | " + VexoraClient.right.size();
             case "Koordinat": return "XYZ: " + me.getBlockPos().toShortString();
             case "Yön": return "Yön: " + me.getHorizontalFacing().asString();
-            case "Ping": {
+            case "Gecikme": {
                 var h = mc.getNetworkHandler();
                 var e = h == null ? null : h.getPlayerListEntry(me.getUuid());
                 return e == null ? null : "Ping: " + e.getLatency() + " ms";
@@ -119,7 +119,7 @@ public class Hud {
             case "Saat": return String.format("%02d:%02d", LocalTime.now().getHour(), LocalTime.now().getMinute());
             case "Gün": return "Gün: " + mc.world.getTimeOfDay() / 24000;
             case "Sunucu": return mc.getCurrentServerEntry() == null ? "Tek oyunculu" : mc.getCurrentServerEntry().address;
-            case "RAM": {
+            case "Bellek": {
                 Runtime r = Runtime.getRuntime();
                 return "RAM: " + (r.totalMemory() - r.freeMemory()) / 1048576 + " MB";
             }
