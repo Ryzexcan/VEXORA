@@ -80,6 +80,7 @@ public class Ek implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        PackScreen.register();
         String[] lastFx = {""};
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             replaceSettings(mc);
@@ -126,6 +127,9 @@ public class Ek implements ClientModInitializer {
                 Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("View Model"),
                         x -> mc.setScreen(new SliderScreen(screen, "View Model", SliderScreen.VIEW)))
                         .dimensions(136, h - 22, 66, 20).build());
+            if (name.equals("com.vexora.PacksScreen") || name.equals("com.vexora.MenuScreen"))
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("+ Paketler"),
+                        x -> mc.setScreen(new PackScreen(screen))).dimensions(204, h - 22, 66, 20).build());
             if (!LISTS.contains(screen.getClass().getName())) return;
             Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("▲"),
                     b -> screen.mouseScrolled(w / 2.0, h / 2.0, 1)).dimensions(w - 26, h / 2 - 28, 24, 24).build());

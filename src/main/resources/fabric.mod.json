@@ -1,2 +1,2 @@
-{"schemaVersion":1,"id":"vexora_ek","version":"4.1.0","name":"VEXORA Ek","environment":"client",
+{"schemaVersion":1,"id":"vexora_ek","version":"4.2.0","name":"VEXORA Ek","environment":"client",
 "entrypoints":{"client":["com.vexoraek.Ek"]},"mixins":["vexora_ek.mixins.json"],"depends":{"minecraft":"1.20.1","fabric-api":"*","vexora":"*"}}
