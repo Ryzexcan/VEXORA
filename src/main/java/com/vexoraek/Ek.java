@@ -15,6 +15,9 @@ public class Ek implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (screen.getClass().getName().equals("com.vexora.MenuScreen"))
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("El/Sohbet"),
+                        b -> mc.setScreen(new SettingsScreen(screen))).dimensions(2, h - 22, 70, 20).build());
             if (!LISTS.contains(screen.getClass().getName())) return;
             Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("▲"),
                     b -> screen.mouseScrolled(w / 2.0, h / 2.0, 1)).dimensions(w - 26, h / 2 - 28, 24, 24).build());
