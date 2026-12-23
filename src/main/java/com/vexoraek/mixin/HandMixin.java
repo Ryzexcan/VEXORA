@@ -23,6 +23,9 @@ public class HandMixin {
         float s = Config.get("size", 10) / 10f;
         m.translate(side * 0.56f, -0.52f, -0.72f);
         m.scale(s, s, s);
+        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(Config.get("rx", 0) * 10f));
+        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(side * Config.get("ry", 0) * 10f));
+        m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(side * Config.get("rz", 0) * 10f));
         m.translate(side * -0.56f, 0.52f, 0.72f);
     }
 
