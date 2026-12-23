@@ -92,6 +92,7 @@ public class VexoraClient implements ClientModInitializer {
             ResourceManagerHelper.registerBuiltinResourcePack(new Identifier("vexora", id),
                     FabricLoader.getInstance().getModContainer("vexora").orElseThrow(), Text.literal("VEXORA " + id),
                     ResourcePackActivationType.NORMAL);
+        if (config.getProperty("skin") != null) Skins.load(config.getProperty("skin"));
         config.setProperty("Serbest Kamera", "false");
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (on("Özel Ana Menü") && mc.currentScreen != null && mc.currentScreen.getClass() == TitleScreen.class)

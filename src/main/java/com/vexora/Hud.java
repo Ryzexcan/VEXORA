@@ -36,10 +36,18 @@ public class Hud {
             String text = text(mc, name);
             if (text != null) {
                 int[] p = pos(name, 5, y);
-                int w = mc.textRenderer.getWidth(text) + 8;
-                ctx.fill(p[0], p[1], p[0] + w, p[1] + 13, BG);
-                ctx.drawTextWithShadow(mc.textRenderer, text, p[0] + 4, p[1] + 3, 0xC9B8FF);
-                boxes.put(name, new int[]{p[0], p[1], w, 13});
+                float k = new float[]{1f, 1.25f, 1.5f, 0.75f}[VexoraClient.index(name + ".scale")];
+                int color = new int[]{0xC9B8FF, 0xFFFFFF, 0x6FA8FF, 0x6FFF9A, 0xFF8AD8}[VexoraClient.index(name + ".tint")];
+                var label = Ui.t(text);
+                int w = mc.textRenderer.getWidth(label) + 10;
+                var m = ctx.getMatrices();
+                m.push();
+                m.translate(p[0], p[1], 0);
+                m.scale(k, k, 1);
+                if (VexoraClient.index(name + ".bg") == 0) Ui.box(ctx, 0, 0, w, 13, BG, BG);
+                ctx.drawTextWithShadow(mc.textRenderer, label, 5, 2, color);
+                m.pop();
+                boxes.put(name, new int[]{p[0], p[1], (int) (w * k), (int) (13 * k)});
                 y += 14;
             }
         }

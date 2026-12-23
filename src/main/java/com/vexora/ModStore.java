@@ -24,7 +24,10 @@ public class ModStore extends Screen {
     private static final String API = "https://api.modrinth.com/v2/";
     private static final String[][] POPULAR = {{"sodium", "Sodium (FPS)"}, {"lithium", "Lithium (performans)"},
             {"iris", "Iris (shader)"}, {"ferrite-core", "FerriteCore (bellek)"}, {"entityculling", "Entity Culling (FPS)"},
-            {"modmenu", "Mod Menu"}, {"xaeros-minimap", "Xaero Mini Harita"}, {"appleskin", "AppleSkin"}};
+            {"modmenu", "Mod Menu"}, {"xaeros-minimap", "Xaero Mini Harita"}, {"appleskin", "AppleSkin"}, {"in-game-account-switcher", "Hesap Değiştirici"}, {"zoomify", "Zoomify"},
+            {"continuity", "Continuity (bağlı cam)"}, {"lambdynamiclights", "Dinamik Işık"}, {"litematica", "Litematica"},
+            {"jade", "Jade (blok bilgisi)"}, {"shulkerboxtooltip", "Shulker Önizleme"}, {"notenoughanimations", "Animasyonlar"}};
+    private static int page;
     private final Screen parent;
     private final List<String[]> results = new ArrayList<>(Arrays.asList(POPULAR));
     private TextFieldWidget field;
@@ -44,14 +47,18 @@ public class ModStore extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Ara"), b -> search())
                 .dimensions(width / 2 + 90, 24, 60, 20).build());
         synchronized (results) {
-            for (int i = 0; i < Math.min(8, results.size()); i++) {
-                String[] r = results.get(i);
+            for (int i = 0; i < 8 && page * 8 + i < results.size(); i++) {
+                String[] r = results.get(page * 8 + i);
                 addDrawableChild(ButtonWidget.builder(Text.literal("Kur: " + r[1]), b -> run(() -> {
                     install(r[0], new HashSet<>());
                     status = r[1] + " kuruldu. Oyunu kapatıp aç.";
                 })).dimensions(width / 2 - 150 + i % 2 * 152, 52 + i / 2 * 24, 148, 20).build());
             }
         }
+        addDrawableChild(ButtonWidget.builder(Text.literal("Sonraki"), b -> {
+            page = (page + 1) % Math.max(1, (results.size() + 7) / 8);
+            clearAndInit();
+        }).dimensions(width / 2 + 56, 154, 70, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close())
                 .dimensions(width / 2 - 50, 154, 100, 20).build());
     }
@@ -82,6 +89,7 @@ public class ModStore extends Screen {
             JsonArray hits = json(url).getAsJsonObject().getAsJsonArray("hits");
             synchronized (results) {
                 results.clear();
+                page = 0;
                 for (JsonElement h : hits) results.add(new String[]{h.getAsJsonObject().get("project_id").getAsString(),
                         h.getAsJsonObject().get("title").getAsString()});
             }
