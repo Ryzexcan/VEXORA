@@ -30,15 +30,19 @@ public class VexoraClient implements ClientModInitializer {
             "Sunucu", "RAM", "Tuşlar", "Zırh", "Efektler", "Koşu Yazısı",
             "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Zoom", "Yağmur Kapat",
             "Hedef Canı", "Blok Adı", "TNT Sayacı", "Totem Sayacı", "Eşya Sayacı", "Ölüm Bilgisi", "İşaret Noktası", "At Bilgisi",
-            "Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "Sis Kapat", "Bildirim Kapat", "Boss Bar Kapat", "Skor Kapat"};
-    private static final Set<String> OFF = Set.of("Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "İşaret Noktası", "Yağmur Kapat");
+            "Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "Sis Kapat", "Bildirim Kapat", "Boss Bar Kapat", "Skor Kapat",
+            "Saldırı Göstergesi", "Zırh Barı", "Otomatik HUD Gizle", "Zırh Gizle", "Elytra Gizle", "Motion Blur", "FPS Modu", "Freecam", "Özel Ana Menü"};
+    private static final Set<String> OFF = Set.of("Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "İşaret Noktası", "Yağmur Kapat",
+            "Zırh Gizle", "Elytra Gizle", "Motion Blur", "FPS Modu", "Freecam", "Otomatik HUD Gizle", "Zırh Barı");
     public static String death;
     private boolean boxes;
     public static final String[][] CHOICES = {
             {"time", "Zaman", "Normal", "Gündüz", "Gün Batımı", "Gece"},
             {"cross", "Nişangah", "Normal", "Artı", "Nokta", "Kare"},
             {"color", "Renk", "Beyaz", "Mor", "Mavi", "Yeşil", "Kırmızı"},
-            {"size", "Boyut", "Küçük", "Orta", "Büyük"}};
+            {"size", "Boyut", "Küçük", "Orta", "Büyük"},
+            {"sat", "Renkler", "Normal", "Soluk", "Canlı"},
+            {"fog", "Sis", "Normal", "Kapalı", "Yakın", "Orta", "Uzak"}};
 
     public static int index(String key) {
         return Integer.parseInt(config.getProperty(key, "0"));
@@ -80,7 +84,11 @@ public class VexoraClient implements ClientModInitializer {
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding("VEXORA Menü", GLFW.GLFW_KEY_RIGHT_SHIFT, "VEXORA CLIENT"));
         KeyBinding zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("Zoom", GLFW.GLFW_KEY_C, "VEXORA CLIENT"));
 
+        config.setProperty("Freecam", "false");
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (on("Özel Ana Menü") && mc.currentScreen != null && mc.currentScreen.getClass() == TitleScreen.class)
+                mc.setScreen(new VexoraTitle());
+            Extras.tick(mc);
             zooming = on("Zoom") && zoom.isPressed();
             while (menu.wasPressed()) mc.setScreen(new MenuScreen(null));
             if (mc.player == null) return;
@@ -119,7 +127,8 @@ public class VexoraClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((ctx, delta) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden || mc.options.debugEnabled
-                    || mc.currentScreen instanceof EditScreen) return;
+                    || mc.currentScreen instanceof EditScreen
+                    || (on("Otomatik HUD Gizle") && mc.currentScreen != null)) return;
             Hud.render(ctx);
         });
     }

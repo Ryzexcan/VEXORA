@@ -2,12 +2,31 @@ package com.vexora;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
+    private static final String[] TABS = {"HUD", "PvP", "Atmosfer", "Görünüm", "FPS", "Araçlar"};
+    /** An entry starting with @ is a multi-choice setting. */
+    private static final String[][] CARDS = {
+            {"FPS", "CPS", "Koordinat", "Yön", "Ping", "Hız", "Saat", "Gün", "Sunucu", "RAM", "Tuşlar", "Efektler", "Blok Adı", "Eşya Sayacı", "Ölüm Bilgisi", "At Bilgisi"},
+            {"Zırh", "Zırh Barı", "Saldırı Göstergesi", "Hitbox", "Hedef Canı", "TNT Sayacı", "Totem Sayacı", "@cross", "@color", "@size"},
+            {"@time", "@sat", "@fog", "Yağmur Kapat", "Parlak Görüş", "Motion Blur"},
+            {"Zırh Gizle", "Elytra Gizle", "Blok Çerçevesi", "Boss Bar Kapat", "Skor Kapat", "Bildirim Kapat", "Sarsıntı Kapat", "Ateş Kapat", "Otomatik HUD Gizle", "Özel Ana Menü"},
+            {"FPS Modu"},
+            {"Zoom", "Freecam", "Otomatik Koşu", "Otomatik Eğilme", "Koşu Yazısı", "İşaret Noktası", "Düşürme Kilidi"}};
+    private static final Item[][] ICONS = {
+            {Items.CLOCK, Items.STONE_BUTTON, Items.MAP, Items.COMPASS, Items.REPEATER, Items.FEATHER, Items.CLOCK, Items.SUNFLOWER, Items.ENDER_PEARL, Items.REDSTONE, Items.LEVER, Items.POTION, Items.GRASS_BLOCK, Items.CHEST, Items.SKELETON_SKULL, Items.SADDLE},
+            {Items.DIAMOND_CHESTPLATE, Items.IRON_CHESTPLATE, Items.DIAMOND_SWORD, Items.GLASS, Items.APPLE, Items.TNT, Items.TOTEM_OF_UNDYING, Items.TARGET, Items.AMETHYST_SHARD, Items.STICK},
+            {Items.CLOCK, Items.PINK_DYE, Items.WHITE_WOOL, Items.WATER_BUCKET, Items.GLOWSTONE, Items.ENDER_EYE},
+            {Items.LEATHER_CHESTPLATE, Items.ELYTRA, Items.AMETHYST_BLOCK, Items.DRAGON_HEAD, Items.PAPER, Items.BOOK, Items.SHIELD, Items.CAMPFIRE, Items.GLASS_PANE, Items.PAINTING},
+            {Items.FIREWORK_ROCKET},
+            {Items.SPYGLASS, Items.ENDER_EYE, Items.IRON_BOOTS, Items.GOLDEN_BOOTS, Items.OAK_SIGN, Items.RED_BANNER, Items.BARRIER}};
     private final Screen parent;
-    private int cw, x0;
-    private static int page;
+    private static int tab;
+    private int left, top, cw, ch;
 
     public MenuScreen(Screen parent) {
         super(Text.literal("VEXORA CLIENT"));
@@ -16,58 +35,80 @@ public class MenuScreen extends Screen {
 
     @Override
     protected void init() {
-        cw = Math.min(100, (width - 20) / 5);
-        x0 = width / 2 - cw * 5 / 2;
+        int w = Math.min(width - 8, 440), h = Math.min(height - 8, 270);
+        left = (width - w) / 2;
+        top = (height - h) / 2;
+        cw = (w - 92) / 4;
+        ch = (h - 36) / 4;
     }
 
-    private void card(DrawContext ctx, String label, int x, int y, int w, boolean lit) {
-        ctx.fillGradient(x, y, x + w, y + 24, lit ? 0xF07B3FF2 : 0xE01C1433, lit ? 0xF03B6BF5 : 0xE0141A38);
-        ctx.drawBorder(x, y, w, 24, lit ? 0xFFB9A2FF : 0xFF3A2D66);
-        ctx.drawCenteredTextWithShadow(textRenderer, label, x + w / 2, y + 8, lit ? 0xFFFFFF : 0x8F88B0);
+    private static void panel(DrawContext c, int x, int y, int w, int h, int a, int b) {
+        c.fill(x + 2, y, x + w - 2, y + h, a);
+        c.fillGradient(x, y + 2, x + w, y + h - 2, a, b);
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
-        ctx.fillGradient(0, 0, width, height, 0xE0160A30, 0xE0081840);
-        ctx.drawCenteredTextWithShadow(textRenderer, "§d§lVEXORA §9§lCLIENT", width / 2, 10, 0xFFFFFF);
-        for (int i = 0; i < 25 && page * 25 + i < VexoraClient.MODS.length; i++) {
-            String n = VexoraClient.MODS[page * 25 + i];
-            card(ctx, n, x0 + i % 5 * cw + 2, 28 + i / 5 * 27, cw - 4, VexoraClient.on(n));
+    public void render(DrawContext c, int mx, int my, float delta) {
+        c.fillGradient(0, 0, width, height, 0x90180A38, 0x90081C48);
+        int w = cw * 4 + 92, h = ch * 4 + 36;
+        panel(c, left, top, w, h, 0xF4100B1F, 0xF40B1026);
+        c.drawTextWithShadow(textRenderer, "§d§lVEXORA §9§lCLIENT", left + 8, top + 9, 0xFFFFFF);
+        panel(c, left + w - 88, top + 4, 62, 18, 0xFF6D3BE0, 0xFF3A5BE0);
+        c.drawCenteredTextWithShadow(textRenderer, "HUD Taşı", left + w - 57, top + 9, 0xFFFFFF);
+        c.drawCenteredTextWithShadow(textRenderer, "✕", left + w - 13, top + 9, 0xFF8FA8);
+        for (int i = 0; i < TABS.length; i++) {
+            int y = top + 28 + i * 24;
+            if (i == tab) panel(c, left + 5, y, 80, 21, 0xFF7C3AED, 0xFF3B66F5);
+            c.drawTextWithShadow(textRenderer, TABS[i], left + 13, y + 7, i == tab ? 0xFFFFFF : 0x8E86B8);
         }
-        for (int i = 0; i < VexoraClient.CHOICES.length; i++) {
-            String[] c = VexoraClient.CHOICES[i];
-            card(ctx, c[1] + ": " + c[2 + VexoraClient.index(c[0])], x0 + i * cw + 2 + cw / 2, 165, cw - 4, true);
+        for (int i = 0; i < CARDS[tab].length; i++) {
+            String n = CARDS[tab][i], label = n, state;
+            boolean lit = true;
+            if (n.startsWith("@")) {
+                for (String[] o : VexoraClient.CHOICES)
+                    if (o[0].equals(n.substring(1))) label = o[1];
+                state = "";
+                for (String[] o : VexoraClient.CHOICES)
+                    if (o[0].equals(n.substring(1))) state = o[2 + VexoraClient.index(o[0])];
+            } else {
+                lit = VexoraClient.on(n);
+                state = lit ? "Açık" : "Kapalı";
+            }
+            int x = left + 90 + i % 4 * cw, y = top + 28 + i / 4 * ch;
+            panel(c, x, y, cw - 4, ch - 4, 0xFF1A1433, 0xFF141B38);
+            if (ch >= 50) c.drawItem(new ItemStack(ICONS[tab][i]), x + cw / 2 - 10, y + 4);
+            var m = c.getMatrices();
+            m.push();
+            float s = Math.min(1f, (cw - 8f) / textRenderer.getWidth(label));
+            m.translate(x + (cw - 4) / 2f, y + ch - 28, 0);
+            m.scale(s, s, 1);
+            c.drawCenteredTextWithShadow(textRenderer, label, 0, 0, 0xEDE9FF);
+            m.pop();
+            panel(c, x + 4, y + ch - 18, cw - 12, 12, lit ? 0xFF6D3BE0 : 0xFF2A2545, lit ? 0xFF3A5BE0 : 0xFF232040);
+            c.drawCenteredTextWithShadow(textRenderer, state, x + (cw - 4) / 2, y + ch - 16, lit ? 0xFFFFFF : 0x8E86B8);
         }
-        card(ctx, "HUD Taşı", width / 2 - 102, 192, 100, true);
-        card(ctx, "Sayfa " + (page + 1) + "/2", width - 68, 2, 66, true);
-        card(ctx, "Geri", width / 2 + 2, 192, 100, true);
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (mx >= width - 68 && my < 26) {
-            page = 1 - page;
+        int w = cw * 4 + 92;
+        if (my >= top && my < top + 24) {
+            if (mx >= left + w - 22) close();
+            else if (mx >= left + w - 88 && client.player != null) client.setScreen(new EditScreen(this));
             return true;
         }
-        for (int i = 0; i < 25 && page * 25 + i < VexoraClient.MODS.length; i++) {
-            int x = x0 + i % 5 * cw, y = 28 + i / 5 * 27;
-            if (mx >= x && mx < x + cw && my >= y && my < y + 24) {
-                VexoraClient.toggle(VexoraClient.MODS[page * 25 + i]);
-                return true;
-            }
-        }
-        for (int i = 0; i < VexoraClient.CHOICES.length; i++) {
-            int x = x0 + i * cw + cw / 2;
-            if (mx >= x && mx < x + cw && my >= 165 && my < 189) {
-                String[] c = VexoraClient.CHOICES[i];
-                VexoraClient.config.setProperty(c[0], "" + (VexoraClient.index(c[0]) + 1) % (c.length - 2));
-                VexoraClient.save();
-                return true;
-            }
-        }
-        if (my >= 192 && my < 216) {
-            if (mx >= width / 2 - 102 && mx < width / 2 - 2 && client.player != null) client.setScreen(new EditScreen(this));
-            else if (mx >= width / 2 + 2 && mx < width / 2 + 102) close();
+        for (int i = 0; i < TABS.length; i++)
+            if (mx >= left && mx < left + 88 && my >= top + 28 + i * 24 && my < top + 49 + i * 24) tab = i;
+        for (int i = 0; i < CARDS[tab].length; i++) {
+            int x = left + 90 + i % 4 * cw, y = top + 28 + i / 4 * ch;
+            if (mx < x || mx >= x + cw - 4 || my < y || my >= y + ch - 4) continue;
+            String n = CARDS[tab][i];
+            if (!n.startsWith("@")) VexoraClient.toggle(n);
+            else for (String[] o : VexoraClient.CHOICES)
+                if (o[0].equals(n.substring(1))) {
+                    VexoraClient.config.setProperty(o[0], "" + (VexoraClient.index(o[0]) + 1) % (o.length - 2));
+                    VexoraClient.save();
+                }
         }
         return true;
     }

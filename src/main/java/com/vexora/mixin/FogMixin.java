@@ -10,9 +10,10 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 public class FogMixin {
     @Inject(method = "applyFog", at = @At("TAIL"), cancellable = true)
     private static void vexora(net.minecraft.client.render.Camera camera, net.minecraft.client.render.BackgroundRenderer.FogType type, float view, boolean thick, float delta, CallbackInfo ci) {
-        if (VexoraClient.on("Sis Kapat")) {
-            com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(100000f);
-            com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(110000f);
-        }
+        int f = VexoraClient.index("fog");
+        if (f == 0) return;
+        float end = new float[]{0, 100000f, 24f, 64f, 160f}[f];
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogStart(end * 0.2f);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderFogEnd(end);
     }
 }

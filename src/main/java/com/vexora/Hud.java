@@ -44,6 +44,13 @@ public class Hud {
             }
         }
         int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+        if (VexoraClient.on("Saldırı Göstergesi")) {
+            int[] p = pos("Saldırı Göstergesi", sw / 2 - 30, sh / 2 + 16);
+            float c = mc.player.getAttackCooldownProgress(0);
+            ctx.fill(p[0], p[1], p[0] + 60, p[1] + 4, BG);
+            ctx.fillGradient(p[0], p[1], p[0] + (int) (60 * c), p[1] + 4, 0xFF9D5BFF, 0xFF4D7BFF);
+            boxes.put("Saldırı Göstergesi", new int[]{p[0], p[1], 60, 4});
+        }
         if (VexoraClient.on("Tuşlar")) {
             int[] p = pos("Tuşlar", sw - 72, 5);
             key(ctx, "W", mc.options.forwardKey, p[0] + 22, p[1], 20);
@@ -142,6 +149,7 @@ public class Hud {
             }
             case "At Bilgisi": return me.getVehicle() instanceof AbstractHorseEntity h
                     ? String.format("At: %.1f b/s, can %.0f", h.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) * 43.17, h.getHealth()) : null;
+            case "Zırh Barı": return "Zırh: " + me.getArmor() + " / 20";
             default: return null;
         }
     }
