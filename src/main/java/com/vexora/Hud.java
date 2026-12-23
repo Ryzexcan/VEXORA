@@ -7,6 +7,14 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.TntEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.item.Items;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+
 import java.time.LocalTime;
 import java.util.*;
 
@@ -109,6 +117,31 @@ public class Hud {
                 return "RAM: " + (r.totalMemory() - r.freeMemory()) / 1048576 + " MB";
             }
             case "Koşu Yazısı": return me.isSneaking() ? "[Eğiliyor]" : me.isSprinting() ? "[Koşuyor]" : "[Yürüyor]";
+            case "Hedef Canı": return mc.targetedEntity instanceof LivingEntity t
+                    ? String.format("%s: %.1f / %.0f", t.getName().getString(), t.getHealth(), t.getMaxHealth()) : null;
+            case "Blok Adı": return mc.crosshairTarget instanceof BlockHitResult b && b.getType() == HitResult.Type.BLOCK
+                    ? mc.world.getBlockState(b.getBlockPos()).getBlock().getName().getString() : null;
+            case "TNT Sayacı": {
+                var list = mc.world.getEntitiesByClass(TntEntity.class, me.getBoundingBox().expand(32), t -> true);
+                if (list.isEmpty()) return null;
+                return String.format("TNT: %.1f sn", list.stream().mapToInt(TntEntity::getFuse).min().getAsInt() / 20.0);
+            }
+            case "Totem Sayacı": {
+                int n = me.getInventory().count(Items.TOTEM_OF_UNDYING);
+                return n == 0 ? null : "Totem: " + n;
+            }
+            case "Eşya Sayacı": return me.getMainHandStack().isEmpty() ? null
+                    : "Eşya: " + me.getInventory().count(me.getMainHandStack().getItem());
+            case "Ölüm Bilgisi": return VexoraClient.death == null ? null : "Son ölüm: " + VexoraClient.death;
+            case "İşaret Noktası": {
+                String w = VexoraClient.config.getProperty("waypoint");
+                if (w == null) return null;
+                String[] c = w.split(" ");
+                double d = Math.sqrt(me.squaredDistanceTo(Integer.parseInt(c[0]), Integer.parseInt(c[1]), Integer.parseInt(c[2])));
+                return "İşaret: " + w + " (" + (int) d + " m)";
+            }
+            case "At Bilgisi": return me.getVehicle() instanceof AbstractHorseEntity h
+                    ? String.format("At: %.1f b/s, can %.0f", h.getAttributeValue(EntityAttributes.GENERIC_MOVEMENT_SPEED) * 43.17, h.getHealth()) : null;
             default: return null;
         }
     }

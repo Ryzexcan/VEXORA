@@ -14,6 +14,6 @@ jobs:
       - run: gradle build --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: vexora, path: build/libs/*.jar }
-      - run: gh release create "v2.0.0-$GITHUB_RUN_NUMBER" $(ls build/libs/*.jar | grep -v sources) --title VEXORA --notes "Minecraft 1.20.1 Fabric"
+      - run: gh release create "v3.0.0-$GITHUB_RUN_NUMBER" $(ls build/libs/*.jar | grep -v sources) --title VEXORA --notes "Minecraft 1.20.1 Fabric"
         env:
           GH_TOKEN: ${{ github.token }}

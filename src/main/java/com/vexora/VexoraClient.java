@@ -17,6 +17,10 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.WorldRenderer;
+
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -24,7 +28,12 @@ import java.util.*;
 public class VexoraClient implements ClientModInitializer {
     public static final String[] MODS = {"FPS", "CPS", "Koordinat", "Yön", "Ping", "Hız", "Saat", "Gün",
             "Sunucu", "RAM", "Tuşlar", "Zırh", "Efektler", "Koşu Yazısı",
-            "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Zoom", "Yağmur Kapat"};
+            "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Zoom", "Yağmur Kapat",
+            "Hedef Canı", "Blok Adı", "TNT Sayacı", "Totem Sayacı", "Eşya Sayacı", "Ölüm Bilgisi", "İşaret Noktası", "At Bilgisi",
+            "Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "Sis Kapat", "Bildirim Kapat", "Boss Bar Kapat", "Skor Kapat"};
+    private static final Set<String> OFF = Set.of("Hitbox", "Blok Çerçevesi", "Düşürme Kilidi", "İşaret Noktası", "Yağmur Kapat");
+    public static String death;
+    private boolean boxes;
     public static final String[][] CHOICES = {
             {"time", "Zaman", "Normal", "Gündüz", "Gün Batımı", "Gece"},
             {"cross", "Nişangah", "Normal", "Artı", "Nokta", "Kare"},
@@ -45,7 +54,7 @@ public class VexoraClient implements ClientModInitializer {
     private boolean sprinted, sneaked, bright;
 
     public static boolean on(String name) {
-        boolean def = !(name.startsWith("Otomatik") || name.endsWith("Kapat") || name.equals("Parlak Görüş"));
+        boolean def = !(OFF.contains(name) || name.startsWith("Otomatik") || name.endsWith("Kapat") || name.equals("Parlak Görüş"));
         return Boolean.parseBoolean(config.getProperty(name, String.valueOf(def)));
     }
 
@@ -56,6 +65,9 @@ public class VexoraClient implements ClientModInitializer {
 
     public static void toggle(String name) {
         config.setProperty(name, String.valueOf(!on(name)));
+        var me = MinecraftClient.getInstance().player;
+        if (name.equals("İşaret Noktası") && on(name) && me != null)
+            config.setProperty("waypoint", me.getBlockPos().getX() + " " + me.getBlockPos().getY() + " " + me.getBlockPos().getZ());
         save();
     }
 
@@ -72,6 +84,11 @@ public class VexoraClient implements ClientModInitializer {
             zooming = on("Zoom") && zoom.isPressed();
             while (menu.wasPressed()) mc.setScreen(new MenuScreen(null));
             if (mc.player == null) return;
+            if (mc.player.isDead()) death = mc.player.getBlockPos().toShortString();
+            if (on("Hitbox") != boxes) {
+                boxes = on("Hitbox");
+                mc.getEntityRenderDispatcher().setRenderHitboxes(boxes);
+            }
             sprinted = hold(mc.options.sprintKey, on("Otomatik Koşu"), sprinted);
             sneaked = hold(mc.options.sneakKey, on("Otomatik Eğilme"), sneaked);
             if (on("Parlak Görüş")) {
@@ -88,6 +105,15 @@ public class VexoraClient implements ClientModInitializer {
                 Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("§dVEXORA §9CLIENT"),
                         b -> mc.setScreen(new MenuScreen(screen))).dimensions(5, 5, 100, 20).build());
             }
+        });
+
+        WorldRenderEvents.BLOCK_OUTLINE.register((world, o) -> {
+            if (!on("Blok Çerçevesi")) return true;
+            var shape = o.blockState().getOutlineShape(world.world(), o.blockPos());
+            if (shape.isEmpty()) return true;
+            var box = shape.getBoundingBox().offset(o.blockPos()).offset(-o.cameraX(), -o.cameraY(), -o.cameraZ()).expand(0.002);
+            WorldRenderer.drawBox(world.matrixStack(), world.consumers().getBuffer(RenderLayer.getLines()), box, 0.65f, 0.4f, 1f, 1f);
+            return false;
         });
 
         HudRenderCallback.EVENT.register((ctx, delta) -> {

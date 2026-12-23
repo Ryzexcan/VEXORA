@@ -7,6 +7,7 @@ import net.minecraft.text.Text;
 public class MenuScreen extends Screen {
     private final Screen parent;
     private int cw, x0;
+    private static int page;
 
     public MenuScreen(Screen parent) {
         super(Text.literal("VEXORA CLIENT"));
@@ -29,8 +30,8 @@ public class MenuScreen extends Screen {
     public void render(DrawContext ctx, int mx, int my, float delta) {
         ctx.fillGradient(0, 0, width, height, 0xE0160A30, 0xE0081840);
         ctx.drawCenteredTextWithShadow(textRenderer, "§d§lVEXORA §9§lCLIENT", width / 2, 10, 0xFFFFFF);
-        for (int i = 0; i < VexoraClient.MODS.length; i++) {
-            String n = VexoraClient.MODS[i];
+        for (int i = 0; i < 25 && page * 25 + i < VexoraClient.MODS.length; i++) {
+            String n = VexoraClient.MODS[page * 25 + i];
             card(ctx, n, x0 + i % 5 * cw + 2, 28 + i / 5 * 27, cw - 4, VexoraClient.on(n));
         }
         for (int i = 0; i < VexoraClient.CHOICES.length; i++) {
@@ -38,15 +39,20 @@ public class MenuScreen extends Screen {
             card(ctx, c[1] + ": " + c[2 + VexoraClient.index(c[0])], x0 + i * cw + 2 + cw / 2, 165, cw - 4, true);
         }
         card(ctx, "HUD Taşı", width / 2 - 102, 192, 100, true);
+        card(ctx, "Sayfa " + (page + 1) + "/2", width - 68, 2, 66, true);
         card(ctx, "Geri", width / 2 + 2, 192, 100, true);
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        for (int i = 0; i < VexoraClient.MODS.length; i++) {
+        if (mx >= width - 68 && my < 26) {
+            page = 1 - page;
+            return true;
+        }
+        for (int i = 0; i < 25 && page * 25 + i < VexoraClient.MODS.length; i++) {
             int x = x0 + i % 5 * cw, y = 28 + i / 5 * 27;
             if (mx >= x && mx < x + cw && my >= y && my < y + 24) {
-                VexoraClient.toggle(VexoraClient.MODS[i]);
+                VexoraClient.toggle(VexoraClient.MODS[page * 25 + i]);
                 return true;
             }
         }
