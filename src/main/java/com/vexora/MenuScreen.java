@@ -15,8 +15,8 @@ public class MenuScreen extends Screen {
 
     @Override
     protected void init() {
-        cw = Math.min(100, (width - 20) / 4);
-        x0 = width / 2 - cw * 2;
+        cw = Math.min(100, (width - 20) / 5);
+        x0 = width / 2 - cw * 5 / 2;
     }
 
     private void card(DrawContext ctx, String label, int x, int y, int w, boolean lit) {
@@ -31,22 +31,35 @@ public class MenuScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, "§d§lVEXORA §9§lCLIENT", width / 2, 10, 0xFFFFFF);
         for (int i = 0; i < VexoraClient.MODS.length; i++) {
             String n = VexoraClient.MODS[i];
-            card(ctx, n, x0 + i % 4 * cw + 2, 28 + i / 4 * 27, cw - 4, VexoraClient.on(n));
+            card(ctx, n, x0 + i % 5 * cw + 2, 28 + i / 5 * 27, cw - 4, VexoraClient.on(n));
         }
-        card(ctx, "HUD Taşı", width / 2 - 102, 168, 100, true);
-        card(ctx, "Geri", width / 2 + 2, 168, 100, true);
+        for (int i = 0; i < VexoraClient.CHOICES.length; i++) {
+            String[] c = VexoraClient.CHOICES[i];
+            card(ctx, c[1] + ": " + c[2 + VexoraClient.index(c[0])], x0 + i * cw + 2 + cw / 2, 165, cw - 4, true);
+        }
+        card(ctx, "HUD Taşı", width / 2 - 102, 192, 100, true);
+        card(ctx, "Geri", width / 2 + 2, 192, 100, true);
     }
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         for (int i = 0; i < VexoraClient.MODS.length; i++) {
-            int x = x0 + i % 4 * cw, y = 28 + i / 4 * 27;
+            int x = x0 + i % 5 * cw, y = 28 + i / 5 * 27;
             if (mx >= x && mx < x + cw && my >= y && my < y + 24) {
                 VexoraClient.toggle(VexoraClient.MODS[i]);
                 return true;
             }
         }
-        if (my >= 168 && my < 192) {
+        for (int i = 0; i < VexoraClient.CHOICES.length; i++) {
+            int x = x0 + i * cw + cw / 2;
+            if (mx >= x && mx < x + cw && my >= 165 && my < 189) {
+                String[] c = VexoraClient.CHOICES[i];
+                VexoraClient.config.setProperty(c[0], "" + (VexoraClient.index(c[0]) + 1) % (c.length - 2));
+                VexoraClient.save();
+                return true;
+            }
+        }
+        if (my >= 192 && my < 216) {
             if (mx >= width / 2 - 102 && mx < width / 2 - 2 && client.player != null) client.setScreen(new EditScreen(this));
             else if (mx >= width / 2 + 2 && mx < width / 2 + 102) close();
         }

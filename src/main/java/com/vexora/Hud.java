@@ -74,6 +74,20 @@ public class Hud {
         }
     }
 
+    public static void crosshair(DrawContext ctx) {
+        int x = ctx.getScaledWindowWidth() / 2, y = ctx.getScaledWindowHeight() / 2;
+        int c = new int[]{0xFFFFFFFF, 0xFFB26BFF, 0xFF4D8CFF, 0xFF55FF55, 0xFFFF5555}[VexoraClient.index("color")];
+        int s = 3 + VexoraClient.index("size") * 2;
+        switch (VexoraClient.index("cross")) {
+            case 1 -> {
+                ctx.fill(x - s, y, x + s + 1, y + 1, c);
+                ctx.fill(x, y - s, x + 1, y + s + 1, c);
+            }
+            case 2 -> ctx.fill(x - s / 3, y - s / 3, x + s / 3 + 1, y + s / 3 + 1, c);
+            default -> ctx.drawBorder(x - s, y - s, s * 2 + 1, s * 2 + 1, c);
+        }
+    }
+
     private static String text(MinecraftClient mc, String name) {
         var me = mc.player;
         switch (name) {

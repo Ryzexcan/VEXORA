@@ -24,7 +24,20 @@ import java.util.*;
 public class VexoraClient implements ClientModInitializer {
     public static final String[] MODS = {"FPS", "CPS", "Koordinat", "Yön", "Ping", "Hız", "Saat", "Gün",
             "Sunucu", "RAM", "Tuşlar", "Zırh", "Efektler", "Koşu Yazısı",
-            "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Zoom"};
+            "Otomatik Koşu", "Otomatik Eğilme", "Parlak Görüş", "Sarsıntı Kapat", "Ateş Kapat", "Zoom", "Yağmur Kapat"};
+    public static final String[][] CHOICES = {
+            {"time", "Zaman", "Normal", "Gündüz", "Gün Batımı", "Gece"},
+            {"cross", "Nişangah", "Normal", "Artı", "Nokta", "Kare"},
+            {"color", "Renk", "Beyaz", "Mor", "Mavi", "Yeşil", "Kırmızı"},
+            {"size", "Boyut", "Küçük", "Orta", "Büyük"}};
+
+    public static int index(String key) {
+        return Integer.parseInt(config.getProperty(key, "0"));
+    }
+
+    public static long time() {
+        return new long[]{-1, 6000, 12500, 18000}[index("time")];
+    }
     public static final Properties config = new Properties();
     public static final List<Long> left = new ArrayList<>(), right = new ArrayList<>();
     public static boolean zooming;
