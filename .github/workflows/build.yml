@@ -12,6 +12,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
       - run: gradle build --no-daemon
-      - run: gh release create "ek-$GITHUB_RUN_NUMBER" build/libs/vexora-ek-2.0.0.jar --title "VEXORA Ek" --notes "1.20.1" --target ek
+      - run: gh release create "ek-$GITHUB_RUN_NUMBER" build/libs/vexora-ek-3.0.0.jar --title "VEXORA Ek" --notes "1.20.1" --target ek
         env:
           GH_TOKEN: ${{ github.token }}

@@ -1,1 +1,1 @@
-{"required":true,"package":"com.vexoraek.mixin","compatibilityLevel":"JAVA_17","client":["HandMixin","HotbarMixin","ChatSlideMixin"],"injectors":{"defaultRequire":1}}
+{"required":true,"package":"com.vexoraek.mixin","compatibilityLevel":"JAVA_17","client":["HandMixin","HotbarMixin","ChatSlideMixin","CameraMixin","InputMixin","HourMixin","DistanceFogMixin","SwapMixin","LogoSplashMixin"],"injectors":{"defaultRequire":1}}

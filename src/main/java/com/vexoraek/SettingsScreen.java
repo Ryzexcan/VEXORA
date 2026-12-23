@@ -6,10 +6,12 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 public class SettingsScreen extends Screen {
-    /** key, label, min, max, default */
-    private static final Object[][] ROWS = {{"x", "El sağ/sol", -10, 10, 0}, {"y", "El yukarı/aşağı", -10, 10, 0},
-            {"z", "El uzaklığı", -10, 10, 0}, {"size", "El boyutu (%)", 4, 15, 10},
-            {"chat", "Akıcı sohbet hızı (0=kapalı)", 0, 5, 3}, {"hotbar", "Akıcı geçiş hızı (0=kapalı)", 0, 5, 3}};
+    /** key, label, min, max, default. Each tap goes up by one and wraps around. */
+    private static final Object[][] ROWS = {{"x", "El sağ/sol", -5, 5, 0}, {"y", "El yukarı/aşağı", -5, 5, 0},
+            {"z", "El uzaklığı", -5, 5, 0}, {"size", "El boyutu", 5, 15, 10}, {"chat", "Akıcı sohbet", 0, 5, 3},
+            {"hotbar", "Akıcı hotbar", 0, 5, 3}, {"swap", "Akıcı envanter", 0, 5, 3}, {"hour", "Saat (-1 kapalı)", -1, 23, -1},
+            {"fog", "Sis mesafesi (0 kapalı)", 0, 12, 0}, {"fly", "Kamera hızı", 1, 8, 3}, {"doll", "Karakter gösterimi", 0, 1, 0},
+            {"arrows", "Ok sayacı", 0, 1, 0}};
     private final Screen parent;
 
     public SettingsScreen(Screen parent) {
@@ -20,26 +22,30 @@ public class SettingsScreen extends Screen {
     @Override
     protected void init() {
         for (int i = 0; i < ROWS.length; i++) {
-            String key = (String) ROWS[i][0];
-            int min = (int) ROWS[i][2], max = (int) ROWS[i][3], def = (int) ROWS[i][4], y = 30 + i * 22;
-            addDrawableChild(ButtonWidget.builder(Text.literal("-"), b -> Config.set(key, Math.max(min, Config.get(key, def) - 1)))
-                    .dimensions(width / 2 - 130, y, 30, 20).build());
-            addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> Config.set(key, Math.min(max, Config.get(key, def) + 1)))
-                    .dimensions(width / 2 + 100, y, 30, 20).build());
+            Object[] r = ROWS[i];
+            String key = (String) r[0];
+            int min = (int) r[2], max = (int) r[3], def = (int) r[4];
+            addDrawableChild(ButtonWidget.builder(Text.literal(r[1] + ": " + Config.get(key, def)), b -> {
+                int v = Config.get(key, def) + 1;
+                Config.set(key, v > max ? min : v);
+                b.setMessage(Text.literal(r[1] + ": " + Config.get(key, def)));
+            }).dimensions(width / 2 - 154 + i / 6 * 156, 30 + i % 6 * 22, 152, 20).build());
         }
+        addDrawableChild(ButtonWidget.builder(Text.literal("Serbest Kamera: " + (FreeCam.on ? "Açık" : "Kapalı")), b -> {
+            FreeCam.toggle();
+            client.setScreen(null);
+        }).dimensions(width / 2 - 154, 166, 152, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Parça sınırlarını göster"), b -> {
+            client.debugRenderer.toggleShowChunkBorder();
+        }).dimensions(width / 2 + 2, 166, 152, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close())
-                .dimensions(width / 2 - 60, 166, 120, 20).build());
+                .dimensions(width / 2 - 60, 192, 120, 20).build());
     }
 
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
         renderBackground(c);
         c.drawCenteredTextWithShadow(textRenderer, title, width / 2, 12, 0xC9B8FF);
-        for (int i = 0; i < ROWS.length; i++) {
-            int v = Config.get((String) ROWS[i][0], (int) ROWS[i][4]);
-            String shown = ROWS[i][0].equals("size") ? "" + v * 10 : "" + v;
-            c.drawCenteredTextWithShadow(textRenderer, ROWS[i][1] + ": " + shown, width / 2, 36 + i * 22, 0xFFFFFF);
-        }
         super.render(c, mx, my, delta);
     }
 
