@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@Pseudo
 @Mixin(targets = "com.vexora.MenuScreen", remap = false)
 public class GearMixin {
     @Shadow(remap = false) @Final @Mutable private static java.util.Set<String> HAS_SETTINGS;

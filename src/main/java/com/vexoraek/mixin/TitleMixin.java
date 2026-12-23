@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+@Pseudo
 @Mixin(targets = "com.vexora.VexoraTitle", remap = false)
 public class TitleMixin {
     @Shadow(remap = false) @Final private java.util.List<?> quickServers;
