@@ -8,7 +8,7 @@ import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 
 public class MenuScreen extends Screen {
-    private static final String[] TABS = {"HUD", "PvP", "Atmosfer", "Görünüm", "FPS", "Araçlar"};
+    private static final String[] TABS = {"HUD", "PvP", "Atmosfer", "Görünüm", "FPS", "Araçlar", "Dokular"};
     /** An entry starting with @ is a multi-choice setting. */
     private static final String[][] CARDS = {
             {"FPS", "Tıklama Hızı", "Koordinat", "Yön", "Gecikme", "Hız", "Saat", "Gün", "Sunucu", "Bellek", "Tuşlar", "Efektler", "Blok Adı", "Eşya Sayacı", "Ölüm Bilgisi", "At Bilgisi"},
@@ -16,14 +16,16 @@ public class MenuScreen extends Screen {
             {"@time", "@sat", "@fog", "Yağmur Kapat", "Parlak Görüş", "Hareket Bulanıklığı"},
             {"Zırh Gizle", "Elitra Gizle", "Blok Çerçevesi", "Boss Bar Kapat", "Skor Kapat", "Bildirim Kapat", "Sarsıntı Kapat", "Ateş Kapat", "Otomatik HUD Gizle", "Özel Ana Menü"},
             {"FPS Modu"},
-            {"Yakınlaştır", "Serbest Kamera", "Otomatik Koşu", "Otomatik Eğilme", "Koşu Yazısı", "İşaret Noktası", "Düşürme Kilidi"}};
+            {"Yakınlaştır", "Serbest Kamera", "Otomatik Koşu", "Otomatik Eğilme", "Koşu Yazısı", "İşaret Noktası", "Düşürme Kilidi"},
+            {"#swords", "#items", "#blocks"}};
     private static final Item[][] ICONS = {
             {Items.CLOCK, Items.STONE_BUTTON, Items.MAP, Items.COMPASS, Items.REPEATER, Items.FEATHER, Items.CLOCK, Items.SUNFLOWER, Items.ENDER_PEARL, Items.REDSTONE, Items.LEVER, Items.POTION, Items.GRASS_BLOCK, Items.CHEST, Items.SKELETON_SKULL, Items.SADDLE},
             {Items.DIAMOND_CHESTPLATE, Items.IRON_CHESTPLATE, Items.DIAMOND_SWORD, Items.GLASS, Items.APPLE, Items.TNT, Items.TOTEM_OF_UNDYING, Items.TARGET, Items.AMETHYST_SHARD, Items.STICK},
             {Items.CLOCK, Items.PINK_DYE, Items.WHITE_WOOL, Items.WATER_BUCKET, Items.GLOWSTONE, Items.ENDER_EYE},
             {Items.LEATHER_CHESTPLATE, Items.ELYTRA, Items.AMETHYST_BLOCK, Items.DRAGON_HEAD, Items.PAPER, Items.BOOK, Items.SHIELD, Items.CAMPFIRE, Items.GLASS_PANE, Items.PAINTING},
             {Items.FIREWORK_ROCKET},
-            {Items.SPYGLASS, Items.ENDER_EYE, Items.IRON_BOOTS, Items.GOLDEN_BOOTS, Items.OAK_SIGN, Items.RED_BANNER, Items.BARRIER}};
+            {Items.SPYGLASS, Items.ENDER_EYE, Items.IRON_BOOTS, Items.GOLDEN_BOOTS, Items.OAK_SIGN, Items.RED_BANNER, Items.BARRIER},
+            {Items.NETHERITE_SWORD, Items.GOLDEN_APPLE, Items.PURPLE_WOOL}};
     private final Screen parent;
     private static int tab;
     private int left, top, cw, ch;
@@ -64,7 +66,11 @@ public class MenuScreen extends Screen {
         for (int i = 0; i < CARDS[tab].length; i++) {
             String n = CARDS[tab][i], label = n, state;
             boolean lit = true;
-            if (n.startsWith("@")) {
+            if (n.startsWith("#")) {
+                label = n.equals("#swords") ? "Kılıçlar" : n.equals("#items") ? "PvP Eşyaları" : "Bloklar";
+                lit = client.getResourcePackManager().getEnabledNames().contains("vexora:" + n.substring(1));
+                state = lit ? "Açık" : "Kapalı";
+            } else if (n.startsWith("@")) {
                 for (String[] o : VexoraClient.CHOICES)
                     if (o[0].equals(n.substring(1))) label = o[1];
                 state = "";
@@ -103,7 +109,14 @@ public class MenuScreen extends Screen {
             int x = left + 90 + i % 4 * cw, y = top + 28 + i / 4 * ch;
             if (mx < x || mx >= x + cw - 4 || my < y || my >= y + ch - 4) continue;
             String n = CARDS[tab][i];
-            if (!n.startsWith("@")) VexoraClient.toggle(n);
+            if (n.startsWith("#")) {
+                var packs = client.getResourcePackManager();
+                var names = new java.util.ArrayList<>(packs.getEnabledNames());
+                String id = "vexora:" + n.substring(1);
+                if (!names.remove(id)) names.add(id);
+                packs.setEnabledProfiles(names);
+                client.options.refreshResourcePacks(packs);
+            } else if (!n.startsWith("@")) VexoraClient.toggle(n);
             else for (String[] o : VexoraClient.CHOICES)
                 if (o[0].equals(n.substring(1))) {
                     VexoraClient.config.setProperty(o[0], "" + (VexoraClient.index(o[0]) + 1) % (o.length - 2));

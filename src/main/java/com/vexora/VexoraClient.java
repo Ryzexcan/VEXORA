@@ -21,6 +21,10 @@ import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.WorldRenderer;
 
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
+import net.minecraft.util.Identifier;
+
 import java.io.*;
 import java.nio.file.*;
 import java.util.*;
@@ -84,6 +88,10 @@ public class VexoraClient implements ClientModInitializer {
         KeyBinding menu = KeyBindingHelper.registerKeyBinding(new KeyBinding("VEXORA Menü", GLFW.GLFW_KEY_RIGHT_SHIFT, "VEXORA CLIENT"));
         KeyBinding zoom = KeyBindingHelper.registerKeyBinding(new KeyBinding("Yakınlaştır", GLFW.GLFW_KEY_C, "VEXORA CLIENT"));
 
+        for (String id : new String[]{"swords", "items", "blocks"})
+            ResourceManagerHelper.registerBuiltinResourcePack(new Identifier("vexora", id),
+                    FabricLoader.getInstance().getModContainer("vexora").orElseThrow(), Text.literal("VEXORA " + id),
+                    ResourcePackActivationType.NORMAL);
         config.setProperty("Serbest Kamera", "false");
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (on("Özel Ana Menü") && mc.currentScreen != null && mc.currentScreen.getClass() == TitleScreen.class)
