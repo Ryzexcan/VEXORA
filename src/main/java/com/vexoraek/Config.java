@@ -22,8 +22,16 @@ public class Config {
         catch (NumberFormatException e) { return def; }
     }
 
+    public static String text(String key) {
+        return P.getProperty(key, "");
+    }
+
     public static void set(String key, int value) {
-        P.setProperty(key, "" + value);
+        setText(key, "" + value);
+    }
+
+    public static void setText(String key, String value) {
+        P.setProperty(key, value);
         try (Writer w = Files.newBufferedWriter(FILE)) { P.store(w, null); }
         catch (IOException e) { System.err.println("VEXORA Ek ayar kaydedilemedi: " + e); }
     }

@@ -24,6 +24,15 @@ public class Ek implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        KeyBinding[] keys = new KeyBinding[Macros.COUNT];
+        for (int i = 0; i < keys.length; i++)
+            keys[i] = KeyBindingHelper.registerKeyBinding(new KeyBinding("Makro " + (i + 1), GLFW.GLFW_KEY_UNKNOWN, "VEXORA CLIENT"));
+        KeyBinding panel = KeyBindingHelper.registerKeyBinding(new KeyBinding("Makro Menüsü", GLFW.GLFW_KEY_M, "VEXORA CLIENT"));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (panel.wasPressed()) mc.setScreen(new MacroScreen(null));
+            for (int i = 0; i < keys.length; i++)
+                while (keys[i].wasPressed()) Macros.send(i);
+        });
         KeyBinding cam = KeyBindingHelper.registerKeyBinding(new KeyBinding("Serbest Kamera (Ek)", GLFW.GLFW_KEY_V, "VEXORA CLIENT"));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (cam.wasPressed()) FreeCam.toggle();
@@ -42,6 +51,9 @@ public class Ek implements ClientModInitializer {
             if (name.equals("com.vexora.MenuScreen") || name.equals("com.vexora.VexoraPauseScreen") || screen instanceof GameMenuScreen)
                 Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("VEXORA Ek"),
                         x -> mc.setScreen(new SettingsScreen(screen))).dimensions(2, h - 22, 70, 20).build());
+            if (name.equals("com.vexora.MenuScreen") || name.equals("com.vexora.VexoraPauseScreen") || screen instanceof GameMenuScreen)
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Makrolar"),
+                        x -> mc.setScreen(new MacroScreen(screen))).dimensions(74, h - 22, 60, 20).build());
             if (!LISTS.contains(screen.getClass().getName())) return;
             Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("▲"),
                     b -> screen.mouseScrolled(w / 2.0, h / 2.0, 1)).dimensions(w - 26, h / 2 - 28, 24, 24).build());
