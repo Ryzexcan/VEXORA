@@ -121,6 +121,8 @@ public class VexoraClient implements ClientModInitializer {
             if (screen instanceof GameMenuScreen || screen instanceof TitleScreen) {
                 Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("§dVEXORA §9CLIENT"),
                         b -> mc.setScreen(new MenuScreen(screen))).dimensions(5, 5, 100, 20).build());
+                if (screen instanceof GameMenuScreen)
+                    ScreenEvents.afterRender(screen).register((s, c, mx, my, d) -> Ui.logo(c, 31, 30, 48, 1, 1, 1, 0.95f));
             }
         });
 

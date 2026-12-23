@@ -83,7 +83,7 @@ public class MenuScreen extends Screen {
         c.fillGradient(0, 0, width, height, 0x90180A38, 0x90081C48);
         int w = cw * 4 + 92, h = ch * 4 + 36;
         panel(c, left, top, w, h, 0xF4100B1F, 0xF40B1026);
-        c.drawTextWithShadow(textRenderer, Ui.t("§dVEXORA"), left + 8, top + 9, 0xFFFFFF);
+        c.drawTextWithShadow(textRenderer, Ui.t("§dVEXORA"), left + 26, top + 9, 0xFFFFFF);
         panel(c, left + 90 + 0, top + 4, 62, 18, 0xFF6D3BE0, 0xFF3A5BE0);
         c.drawCenteredTextWithShadow(textRenderer, Ui.t("HUD Taşı"), left + 121, top + 9, 0xFFFFFF);
         c.drawCenteredTextWithShadow(textRenderer, "✕", left + w - 13, top + 9, 0xFF8FA8);
@@ -92,6 +92,7 @@ public class MenuScreen extends Screen {
             if (i == tab) panel(c, left + 5, y, 80, 21, 0xFF7C3AED, 0xFF3B66F5);
             c.drawTextWithShadow(textRenderer, Ui.t(TABS[i]), left + 13, y + 7, i == tab ? 0xFFFFFF : 0x8E86B8);
         }
+        Ui.logo(c, left + 5, top + 4, 18, 1, 1, 1, 1);
         var cards = shown();
         for (int i = 0; i < cards.size(); i++) {
             int t = cards.get(i)[0], k = cards.get(i)[1];

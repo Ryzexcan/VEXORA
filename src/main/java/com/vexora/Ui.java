@@ -12,6 +12,13 @@ public class Ui {
         return Text.literal(s).setStyle(FONT);
     }
 
+    public static void logo(DrawContext c, int x, int y, int size, float r, float g, float b, float alpha) {
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        c.setShaderColor(r, g, b, alpha);
+        c.drawTexture(new Identifier("vexora", "textures/logo.png"), x, y, size, size, 0, 0, 256, 256, 256, 256);
+        c.setShaderColor(1, 1, 1, 1);
+    }
+
     /** Rounded box with a vertical gradient. */
     public static void box(DrawContext c, int x, int y, int w, int h, int top, int bottom) {
         c.fill(x + 3, y, x + w - 3, y + 1, top);
