@@ -1,0 +1,111 @@
+package com.vexora;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.ItemStack;
+
+import java.time.LocalTime;
+import java.util.*;
+
+public class Hud {
+    /** name -> {x, y, width, height} of what was drawn last */
+    public static final Map<String, int[]> boxes = new LinkedHashMap<>();
+    private static final int BG = 0x90120A2A;
+
+    public static void render(DrawContext ctx) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        long now = System.currentTimeMillis();
+        VexoraClient.left.removeIf(t -> now - t > 1000);
+        VexoraClient.right.removeIf(t -> now - t > 1000);
+        boxes.clear();
+        int y = 30;
+        for (String name : VexoraClient.MODS) {
+            if (!VexoraClient.on(name)) continue;
+            String text = text(mc, name);
+            if (text != null) {
+                int[] p = pos(name, 5, y);
+                int w = mc.textRenderer.getWidth(text) + 8;
+                ctx.fill(p[0], p[1], p[0] + w, p[1] + 13, BG);
+                ctx.drawTextWithShadow(mc.textRenderer, text, p[0] + 4, p[1] + 3, 0xC9B8FF);
+                boxes.put(name, new int[]{p[0], p[1], w, 13});
+                y += 14;
+            }
+        }
+        int sw = ctx.getScaledWindowWidth(), sh = ctx.getScaledWindowHeight();
+        if (VexoraClient.on("Tuşlar")) {
+            int[] p = pos("Tuşlar", sw - 72, 5);
+            key(ctx, "W", mc.options.forwardKey, p[0] + 22, p[1], 20);
+            key(ctx, "A", mc.options.leftKey, p[0], p[1] + 22, 20);
+            key(ctx, "S", mc.options.backKey, p[0] + 22, p[1] + 22, 20);
+            key(ctx, "D", mc.options.rightKey, p[0] + 44, p[1] + 22, 20);
+            key(ctx, "___", mc.options.jumpKey, p[0], p[1] + 44, 64);
+            boxes.put("Tuşlar", new int[]{p[0], p[1], 64, 64});
+        }
+        if (VexoraClient.on("Zırh")) {
+            int[] p = pos("Zırh", sw - 50, sh / 2 - 45);
+            int i = 0;
+            for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+                    EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) {
+                ItemStack s = mc.player.getEquippedStack(slot);
+                if (s.isEmpty()) continue;
+                int ry = p[1] + i++ * 18;
+                ctx.fill(p[0], ry, p[0] + 46, ry + 18, BG);
+                ctx.drawItem(s, p[0] + 1, ry + 1);
+                String d = s.isDamageable() ? String.valueOf(s.getMaxDamage() - s.getDamage()) : "x" + s.getCount();
+                ctx.drawTextWithShadow(mc.textRenderer, d, p[0] + 20, ry + 5, 0xFFFFFF);
+            }
+            boxes.put("Zırh", new int[]{p[0], p[1], 46, Math.max(i, 1) * 18});
+        }
+        if (VexoraClient.on("Efektler")) {
+            int[] p = pos("Efektler", sw / 2 + 60, 5);
+            int i = 0;
+            for (StatusEffectInstance e : mc.player.getStatusEffects()) {
+                if (!e.shouldShowIcon()) continue;
+                int s = e.getDuration() / 20;
+                String t = e.getEffectType().getName().getString() + " " + (e.getAmplifier() + 1)
+                        + (e.isInfinite() ? "" : String.format("  %d:%02d", s / 60, s % 60));
+                ctx.drawTextWithShadow(mc.textRenderer, t, p[0], p[1] + i++ * 11, 0x9DC4FF);
+            }
+            boxes.put("Efektler", new int[]{p[0], p[1], 90, Math.max(i, 1) * 11});
+        }
+    }
+
+    private static String text(MinecraftClient mc, String name) {
+        var me = mc.player;
+        switch (name) {
+            case "FPS": return "FPS: " + mc.getCurrentFps();
+            case "CPS": return "CPS: " + VexoraClient.left.size() + " | " + VexoraClient.right.size();
+            case "Koordinat": return "XYZ: " + me.getBlockPos().toShortString();
+            case "Yön": return "Yön: " + me.getHorizontalFacing().asString();
+            case "Ping": {
+                var h = mc.getNetworkHandler();
+                var e = h == null ? null : h.getPlayerListEntry(me.getUuid());
+                return e == null ? null : "Ping: " + e.getLatency() + " ms";
+            }
+            case "Hız": return String.format("Hız: %.1f b/s", Math.hypot(me.getX() - me.prevX, me.getZ() - me.prevZ) * 20);
+            case "Saat": return String.format("%02d:%02d", LocalTime.now().getHour(), LocalTime.now().getMinute());
+            case "Gün": return "Gün: " + mc.world.getTimeOfDay() / 24000;
+            case "Sunucu": return mc.getCurrentServerEntry() == null ? "Tek oyunculu" : mc.getCurrentServerEntry().address;
+            case "RAM": {
+                Runtime r = Runtime.getRuntime();
+                return "RAM: " + (r.totalMemory() - r.freeMemory()) / 1048576 + " MB";
+            }
+            case "Koşu Yazısı": return me.isSneaking() ? "[Eğiliyor]" : me.isSprinting() ? "[Koşuyor]" : "[Yürüyor]";
+            default: return null;
+        }
+    }
+
+    private static int[] pos(String name, int x, int y) {
+        return new int[]{Integer.parseInt(VexoraClient.config.getProperty(name + ".x", "" + x)),
+                Integer.parseInt(VexoraClient.config.getProperty(name + ".y", "" + y))};
+    }
+
+    private static void key(DrawContext ctx, String label, KeyBinding k, int x, int y, int w) {
+        ctx.fill(x, y, x + w, y + 20, k.isPressed() ? 0xE07B4DFF : BG);
+        ctx.drawCenteredTextWithShadow(MinecraftClient.getInstance().textRenderer, label, x + w / 2, y + 6, 0xFFFFFF);
+    }
+}
