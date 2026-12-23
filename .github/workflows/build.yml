@@ -11,7 +11,10 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: gradle build --no-daemon
+      - run: |
+          gradle build --no-daemon > log.txt 2>&1 || { gh release create "log-$GITHUB_RUN_NUMBER" log.txt --target ek --notes hata; exit 1; }
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: gh release create "ek-$GITHUB_RUN_NUMBER" build/libs/vexora-ek-4.0.0.jar --title "VEXORA Ek" --notes "1.20.1" --target ek
         env:
           GH_TOKEN: ${{ github.token }}
