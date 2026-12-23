@@ -17,6 +17,19 @@ public abstract class LogoSplashMixin {
     @Unique private static Identifier vexoraLogo;
     @Unique private static long vexoraStart;
 
+    /** Mojang's red background becomes purple blue, also while it fades. */
+    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE", remap = false,
+            target = "Ljava/util/function/IntSupplier;getAsInt()I"))
+    private int brand(java.util.function.IntSupplier supplier) {
+        return 0xFF231474;
+    }
+
+    /** Hides the Mojang logo; the loading bar stays. */
+    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lnet/minecraft/util/Identifier;IIIIFFIIII)V"))
+    private void noMojang(DrawContext c, Identifier id, int x, int y, int w, int h, float u, float v, int rw, int rh, int tw, int th) {
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void splash(DrawContext c, int mx, int my, float delta, CallbackInfo ci) {
         long now = net.minecraft.util.Util.getMeasuringTimeMs();
