@@ -11,6 +11,7 @@ public class EkHud {
     private static final long START = System.currentTimeMillis();
     public static long watchStart, watchSaved, lastTime, lastAt;
     public static float tps = 20;
+    public static boolean drawingTheirs;
 
     public static boolean on(String id) {
         return Config.get("hud_" + id, 0) == 1;
@@ -64,7 +65,7 @@ public class EkHud {
             if (!on(ITEMS[i][0])) continue;
             String t = text(ITEMS[i][0]);
             int w = mc.textRenderer.getWidth(t) + 8;
-            c.fill(x(i), y(i), x(i) + w, y(i) + 13, editing ? 0xC0402080 : 0x90120A2A);
+            if (editing || Config.get("noframe", 0) == 0) c.fill(x(i), y(i), x(i) + w, y(i) + 13, editing ? 0xC0402080 : 0x90120A2A);
             c.drawTextWithShadow(mc.textRenderer, t, x(i) + 4, y(i) + 3, 0xFFFFFF);
         }
     }

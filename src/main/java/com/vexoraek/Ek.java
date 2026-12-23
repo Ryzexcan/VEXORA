@@ -81,6 +81,11 @@ public class Ek implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (!screen.getClass().getName().startsWith("com.vexora.")) return;
+            for (var widget : Screens.getButtons(screen))
+                if (widget instanceof net.minecraft.client.gui.widget.TextFieldWidget field) field.setY(field.getY() + 2);
+        });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.getCurrentServerEntry() != null) lastServer = mc.getCurrentServerEntry();
         });
@@ -92,13 +97,14 @@ public class Ek implements ClientModInitializer {
         String[] lastFx = {""};
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             replaceSettings(mc);
-            int sat = Config.get("sat", -1);
-            String want = mc.world == null || sat < 0 ? "" : sat + " " + mc.options.getPerspective();
+            int filter = Config.get("filter", 0);
+            String file = "f_" + filter + "_" + Config.get("power", 3);
+            String want = mc.world == null || filter == 0 ? "" : file + mc.options.getPerspective();
             if (want.equals(lastFx[0])) return;
             lastFx[0] = want;
             if (want.isEmpty()) mc.gameRenderer.disablePostProcessor();
             else ((com.vexoraek.mixin.PostAccessor) mc.gameRenderer).vexoraEkLoad(
-                    new net.minecraft.util.Identifier("vexora_ek", "shaders/post/sat_" + sat + ".json"));
+                    new net.minecraft.util.Identifier("vexora_ek", "shaders/post/" + file + ".json"));
         });
         HudRenderCallback.EVENT.register((c, delta) -> serverIcon(c));
         KeyBinding[] keys = new KeyBinding[Macros.COUNT];

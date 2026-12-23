@@ -16,7 +16,24 @@ public class NeonMixin {
     @Unique
     private static int vexoraNeon(int border) {
         // quiet outlines; only the selected or hovered element keeps a clear one
-        return (border >>> 24) >= 0xF0 ? 0xFF9F85FF : 0x228B7BD8;
+        double t = (Math.sin(System.currentTimeMillis() / 900.0) + 1) / 2;
+        int rgb = (int) (165 - 90 * t) << 16 | (int) (90 + 40 * t) << 8 | 255;
+        return ((border >>> 24) >= 0xF0 ? 0xE0000000 : 0x48000000) | rgb;
+    }
+
+    @Inject(method = {"box", "boxBorder", "pill"}, at = @At("HEAD"), cancellable = true, require = 0, remap = false)
+    private static void noFrame(org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if (com.vexoraek.EkHud.drawingTheirs && Config.get("noframe", 0) == 1) ci.cancel();
+    }
+
+    /** A faint light above and below the selected element. */
+    @Inject(method = "boxBorder", at = @At("RETURN"), require = 0, remap = false)
+    private static void glow(DrawContext c, int x, int y, int w, int h, int top, int bottom, int border,
+                             org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        if ((border >>> 24) < 0xC0 || w < 24) return;
+        int inset = Math.min(10, h / 2);
+        c.fill(x + inset, y - 1, x + w - inset, y, 0x508A6CFF);
+        c.fill(x + inset, y + h, x + w - inset, y + h + 1, 0x504D7CFF);
     }
 
     @ModifyVariable(method = {"boxBorder", "pill"}, at = @At("HEAD"), argsOnly = true, ordinal = 6, remap = false)

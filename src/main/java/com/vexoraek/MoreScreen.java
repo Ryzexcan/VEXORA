@@ -21,6 +21,10 @@ public class MoreScreen extends Screen {
                 .dimensions(width / 2 - 100, 30 + row++ * 24, 200, 20).build());
     }
 
+    private static Text frames() {
+        return Text.literal("HUD çerçevesi: " + (Config.get("noframe", 0) == 0 ? "Açık" : "Kapalı"));
+    }
+
     @Override
     protected void init() {
         row = 0;
@@ -31,14 +35,18 @@ public class MoreScreen extends Screen {
         entry("Makrolar", MacroScreen::new);
         entry("Doku paketleri", PackScreen::new);
         entry("Diğer ayarlar", SettingsScreen::new);
+        addDrawableChild(ButtonWidget.builder(frames(), b -> {
+            Config.set("noframe", 1 - Config.get("noframe", 0));
+            b.setMessage(frames());
+        }).dimensions(width / 2 - 100, 30 + row++ * 24, 200, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close())
                 .dimensions(width / 2 - 60, 34 + row * 24, 120, 20).build());
     }
 
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
-        renderBackground(c);
-        c.drawCenteredTextWithShadow(textRenderer, title, width / 2, 12, 0xC9B8FF);
+        c.fill(0, 0, width, height, 0x90140A30);
+        Theme.panel(c, 4, 4, width - 8, height - 8, title.getString());
         super.render(c, mx, my, delta);
     }
 
