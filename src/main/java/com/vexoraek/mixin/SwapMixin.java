@@ -15,7 +15,7 @@ public class SwapMixin {
     @Unique private final java.util.Map<net.minecraft.screen.slot.Slot, long[]> vexoraMoves = new java.util.HashMap<>();
 
     @Inject(method = "render", at = @At("HEAD"))
-    private void track(net.minecraft.client.util.math.MatrixStack c_, int mx, int my, float delta, CallbackInfo ci) {
+    private void track(net.minecraft.client.util.math.MatrixStack c, int mx, int my, float delta, CallbackInfo ci) {
         var slots = ((net.minecraft.client.gui.screen.ingame.HandledScreen<?>) (Object) this).getScreenHandler().slots;
         var lost = new java.util.ArrayList<net.minecraft.screen.slot.Slot>();
         var gained = new java.util.ArrayList<net.minecraft.screen.slot.Slot>();
@@ -36,19 +36,19 @@ public class SwapMixin {
     }
 
     @Inject(method = "drawSlot", at = @At("HEAD"))
-    private void slide(net.minecraft.client.util.math.MatrixStack c_, net.minecraft.screen.slot.Slot slot, CallbackInfo ci) {
-        c.getMatrices().push();
+    private void slide(net.minecraft.client.util.math.MatrixStack c, net.minecraft.screen.slot.Slot slot, CallbackInfo ci) {
+        c.push();
         long[] m = vexoraMoves.get(slot);
         int speed = Config.get("swap", 3);
         if (m == null || speed == 0) return;
         float t = Math.min(1f, (System.currentTimeMillis() - m[2]) / (600f / speed));
         float left = (1 - t) * (1 - t);
-        c.getMatrices().translate(m[0] * left, m[1] * left, 0);
+        c.translate(m[0] * left, m[1] * left, 0);
         if (t >= 1) vexoraMoves.remove(slot);
     }
 
     @Inject(method = "drawSlot", at = @At("RETURN"))
-    private void done(net.minecraft.client.util.math.MatrixStack c_, net.minecraft.screen.slot.Slot slot, CallbackInfo ci) {
-        c.getMatrices().pop();
+    private void done(net.minecraft.client.util.math.MatrixStack c, net.minecraft.screen.slot.Slot slot, CallbackInfo ci) {
+        c.pop();
     }
 }

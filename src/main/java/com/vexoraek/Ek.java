@@ -34,7 +34,6 @@ public class Ek implements ClientModInitializer {
         com.vexora.VexoraClient.config.setProperty(key, value);
     }
 
-    private static net.minecraft.client.network.ServerInfo lastServer;
 
     @Override
     public void onInitializeClient() {
@@ -78,7 +77,7 @@ public class Ek implements ClientModInitializer {
             var mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden) return;
             int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
-            if (Config.get("doll", 0) == 1) InventoryScreen.drawEntity(c, 26, h - 40, 24, 30f, 0f, mc.player);
+            if (Config.get("doll", 0) == 1) InventoryScreen.drawEntity(c.getMatrices(), 26, h - 40, 24, 30f, 0f, mc.player);
             if (Config.get("arrows", 0) == 1)
                 c.drawTextWithShadow(mc.textRenderer, "Ok: " + mc.player.getInventory().count(Items.ARROW), w / 2 + 96, h - 16, 0xC9B8FF);
         });
