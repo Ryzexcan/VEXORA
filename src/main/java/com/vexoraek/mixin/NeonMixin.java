@@ -26,23 +26,24 @@ public class NeonMixin {
         if (com.vexoraek.EkHud.drawingTheirs && Config.get("noframe", 0) == 1) ci.cancel();
     }
 
-    /** A faint light above and below the selected element. */
-    @Inject(method = "boxBorder", at = @At("RETURN"), require = 0, remap = false)
-    private static void glow(DrawContext c, int x, int y, int w, int h, int top, int bottom, int border,
-                             org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
-        if ((border >>> 24) < 0xC0 || w < 24) return;
-        int inset = Math.min(10, h / 2);
-        c.fill(x + inset, y - 1, x + w - inset, y, 0x508A6CFF);
-        c.fill(x + inset, y + h, x + w - inset, y + h + 1, 0x504D7CFF);
-    }
-
     @ModifyVariable(method = {"boxBorder", "pill"}, at = @At("HEAD"), argsOnly = true, ordinal = 6, remap = false)
     private static int neon(int border, DrawContext c, int x, int y, int w, int h, int top, int bottom, int original) {
-        var screen = net.minecraft.client.MinecraftClient.getInstance().currentScreen;
-        String name = screen == null ? "" : screen.getClass().getSimpleName();
-        if (name.equals("VexoraTitle")) return 0;
-        if ((name.equals("MenuScreen") && h <= 24) || (name.equals("AccountScreen") && h <= 30)) return 0;
-        return vexoraNeon(border);
+        return com.vexoraek.Looks.border(x, y, w, h);
+    }
+
+    @ModifyVariable(method = "drawText", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0, remap = false)
+    private static int hudText(int color) {
+        return com.vexoraek.EkHud.drawingTheirs ? com.vexoraek.Looks.text(color) : color;
+    }
+
+    @ModifyVariable(method = {"box", "boxBorder", "pill"}, at = @At("HEAD"), argsOnly = true, ordinal = 4, require = 0, remap = false)
+    private static int colour4(int c) {
+        return com.vexoraek.Looks.color(c);
+    }
+
+    @ModifyVariable(method = {"box", "boxBorder", "pill"}, at = @At("HEAD"), argsOnly = true, ordinal = 5, require = 0, remap = false)
+    private static int colour5(int c) {
+        return com.vexoraek.Looks.color(c);
     }
 
     @Redirect(method = "drawText", require = 0, remap = false, at = @At(value = "INVOKE", remap = false,

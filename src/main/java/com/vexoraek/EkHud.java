@@ -64,9 +64,9 @@ public class EkHud {
         for (int i = 0; i < ITEMS.length; i++) {
             if (!on(ITEMS[i][0])) continue;
             String t = text(ITEMS[i][0]);
-            int w = mc.textRenderer.getWidth(t) + 8;
+            int w = mc.textRenderer.getWidth(Theme.t(t)) + 8;
             if (editing || Config.get("noframe", 0) == 0) c.fill(x(i), y(i), x(i) + w, y(i) + 13, editing ? 0xC0402080 : 0x90120A2A);
-            c.drawTextWithShadow(mc.textRenderer, t, x(i) + 4, y(i) + 3, 0xFFFFFF);
+            c.drawText(mc.textRenderer, Theme.t(t), x(i) + 4, y(i) + 3, Looks.text(0xFFFFFFFF), false);
         }
     }
 }

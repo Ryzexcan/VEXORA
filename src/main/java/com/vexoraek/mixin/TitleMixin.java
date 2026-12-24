@@ -16,6 +16,11 @@ public class TitleMixin {
     @Shadow(remap = false) @Final private java.util.List<?> quickServers;
     @org.spongepowered.asm.mixin.Unique private static boolean vexoraTip;
 
+    @Redirect(method = "method_25394", require = 0, remap = false, at = @At(value = "INVOKE", remap = false, target = "Ljava/lang/Math;sin(D)D"))
+    private double still(double value) {
+        return 0;
+    }
+
     @Redirect(method = {"method_25394", "method_25402"}, require = 0, remap = false, at = @At(value = "INVOKE", remap = false,
             target = "Lcom/vexora/Ui;hit(DDIIII)Z"))
     private boolean accountHit(double mx, double my, int x, int y, int w, int h) {

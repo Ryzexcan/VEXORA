@@ -23,6 +23,9 @@ public class SliderScreen extends Screen {
             {"cr_rx", "Oval genişlik", 2, 20, 7}, {"cr_ry", "Oval yükseklik", 2, 20, 4}, {"cr_a", "Saydamlık", 2, 10, 10},
             {"cr_r", "Kırmızı", 0, 255, 170}, {"cr_g", "Yeşil", 0, 255, 90}, {"cr_b", "Mavi", 0, 255, 255},
             {"cr_dot", "Orta nokta (0/1)", 0, 1, 0}, {"cr_out", "Kenar", 0, 4, 1, EDGES}};
+    public static final Object[][] SLOT = {{"sl_on", "Slot rengi (0/1)", 0, 1, 0}, {"sl_bar", "Alt barda da (0/1)", 0, 1, 1},
+            {"sl_empty", "Boş slotlar (0/1)", 0, 1, 0}, {"sl_r", "Kırmızı", 0, 255, 140}, {"sl_g", "Yeşil", 0, 255, 80},
+            {"sl_b", "Mavi", 0, 255, 255}, {"sl_a", "Yoğunluk", 1, 10, 4}};
     private final Screen parent;
     private final Object[][] rows;
 

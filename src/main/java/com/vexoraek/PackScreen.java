@@ -13,7 +13,7 @@ import java.util.ArrayList;
 
 public class PackScreen extends Screen {
     private static final String[][] PACKS = {
-            {"rushcraft", "RushCraft"}, {"navelya", "Navelya"}, {"avenor", "Avenor"}, {"boxpvp", "BoxPvP"}, {"elybox", "ElyBox"},
+            {"rushcraft", "RushCraft"}, {"navelya", "Navelya"}, {"avenor", "AvenorCraft"}, {"boxpvp", "BoxPvP"}, {"elybox", "ElyBox"},
             {"sw_red", "Kızıl Kılıçlar"},
             {"sw_blue", "Buz Kılıçlar"},
             {"sw_green", "Zümrüt Kılıçlar"},
@@ -40,7 +40,10 @@ public class PackScreen extends Screen {
 
     /** Every VEXORA pack, from the main mod and from this one. */
     private java.util.List<net.minecraft.resource.ResourcePackProfile> packs() {
-        return client.getResourcePackManager().getProfiles().stream().filter(p -> p.getName().startsWith("vexora")).toList();
+        var first = java.util.List.of("vexora_ek:navelya", "vexora_ek:rushcraft", "vexora_ek:avenor", "vexora_ek:boxpvp", "vexora_ek:elybox");
+        return client.getResourcePackManager().getProfiles().stream().filter(p -> p.getName().startsWith("vexora"))
+                .sorted(java.util.Comparator.comparingInt(p -> first.contains(p.getName()) ? first.indexOf(p.getName()) : first.size()))
+                .toList();
     }
 
     private Text label(net.minecraft.resource.ResourcePackProfile p) {

@@ -18,7 +18,7 @@ public class MoreScreen extends Screen {
 
     private void entry(String label, Function<Screen, Screen> target) {
         addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> client.setScreen(target.apply(this)))
-                .dimensions(width / 2 - 100, 30 + row++ * 24, 200, 20).build());
+                .dimensions(width / 2 - 100, 26 + row++ * 22, 200, 20).build());
     }
 
     private static Text frames() {
@@ -33,14 +33,19 @@ public class MoreScreen extends Screen {
         entry("Atmosfer", s -> new SliderScreen(s, "Atmosfer", SliderScreen.AIR));
         entry("Nişangah", s -> new SliderScreen(s, "Nişangah", SliderScreen.CROSS));
         entry("Makrolar", MacroScreen::new);
+        entry("Slot renklendirme", s -> new SliderScreen(s, "Slot Rengi", SliderScreen.SLOT));
         entry("Doku paketleri", PackScreen::new);
         entry("Diğer ayarlar", SettingsScreen::new);
+        addDrawableChild(ButtonWidget.builder(Text.literal("Renk teması: " + Looks.NAMES[Looks.theme()]), b -> {
+            Config.set("theme", (Looks.theme() + 1) % Looks.NAMES.length);
+            b.setMessage(Text.literal("Renk teması: " + Looks.NAMES[Looks.theme()]));
+        }).dimensions(width / 2 - 100, 26 + row++ * 22, 200, 20).build());
         addDrawableChild(ButtonWidget.builder(frames(), b -> {
             Config.set("noframe", 1 - Config.get("noframe", 0));
             b.setMessage(frames());
-        }).dimensions(width / 2 - 100, 30 + row++ * 24, 200, 20).build());
+        }).dimensions(width / 2 - 100, 26 + row++ * 22, 200, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close())
-                .dimensions(width / 2 - 60, 34 + row * 24, 120, 20).build());
+                .dimensions(width / 2 - 60, 28 + row * 22, 120, 20).build());
     }
 
     @Override
