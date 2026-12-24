@@ -37,7 +37,11 @@ public class NeonMixin {
     }
 
     @ModifyVariable(method = {"boxBorder", "pill"}, at = @At("HEAD"), argsOnly = true, ordinal = 6, remap = false)
-    private static int neon(int border) {
+    private static int neon(int border, DrawContext c, int x, int y, int w, int h, int top, int bottom, int original) {
+        var screen = net.minecraft.client.MinecraftClient.getInstance().currentScreen;
+        String name = screen == null ? "" : screen.getClass().getSimpleName();
+        if (name.equals("VexoraTitle")) return 0;
+        if ((name.equals("MenuScreen") && h <= 24) || (name.equals("AccountScreen") && h <= 30)) return 0;
         return vexoraNeon(border);
     }
 

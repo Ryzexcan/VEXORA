@@ -45,6 +45,14 @@ public class Ek implements ClientModInitializer {
     /** The main mod has no options for these cards, so its empty settings screen is swapped for sliders. */
     private static void replaceSettings(MinecraftClient mc) {
         var s = mc.currentScreen;
+        if (s != null && s.getClass().getName().equals("com.vexora.PacksScreen")) {
+            try {
+                mc.setScreen(new PackScreen((net.minecraft.client.gui.screen.Screen) field(s, "parent")));
+            } catch (ReflectiveOperationException e) {
+                System.err.println("VEXORA paket ekrani acilamadi: " + e);
+            }
+            return;
+        }
         if (s == null || !s.getClass().getName().equals("com.vexora.SettingsScreen")) return;
         try {
             String module = (String) field(s, "module");
@@ -143,9 +151,9 @@ public class Ek implements ClientModInitializer {
             }
             if (!LISTS.contains(screen.getClass().getName())) return;
             Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("▲"),
-                    b -> screen.mouseScrolled(w / 2.0, h / 2.0, 1)).dimensions(w - 26, h / 2 - 28, 24, 24).build());
+                    b -> screen.mouseScrolled(w / 2.0, h / 2.0, 1)).dimensions(w - 56, h - 22, 26, 20).build());
             Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("▼"),
-                    b -> screen.mouseScrolled(w / 2.0, h / 2.0, -1)).dimensions(w - 26, h / 2 + 4, 24, 24).build());
+                    b -> screen.mouseScrolled(w / 2.0, h / 2.0, -1)).dimensions(w - 28, h - 22, 26, 20).build());
         });
     }
 }

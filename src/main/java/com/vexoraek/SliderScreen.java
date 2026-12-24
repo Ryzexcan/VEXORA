@@ -16,10 +16,13 @@ public class SliderScreen extends Screen {
     private static final String[] FOGS = {"Normal", "Mavi", "Kırmızı", "Mor", "Yeşil", "Pembe", "Turuncu", "Beyaz", "Siyah", "Camgöbeği"};
     public static final Object[][] AIR = {{"hour", "Saat (-1 kapalı)", -1, 23, -1}, {"filter", "Renk filtresi", 0, 13, 0, FILTERS},
             {"power", "Filtre gücü", 1, 5, 3}, {"fog", "Sis mesafesi (0 kapalı)", 0, 12, 0}, {"fogc", "Sis rengi", 0, 9, 0, FOGS}};
-    public static final Object[][] CROSS = {{"cr_on", "Özel nişangah (0/1)", 0, 1, 0}, {"cr_style", "Şekil (artı/nokta/kare/daire)", 0, 3, 0},
+    private static final String[] SHAPES = {"Artı", "Nokta", "Kare", "Daire", "Oval", "Oval + nokta", "Dolu oval", "Ok ucu", "Çarpı"};
+    private static final String[] EDGES = {"Yok", "Siyah", "Beyaz", "Mor", "Mavi"};
+    public static final Object[][] CROSS = {{"cr_on", "Özel nişangah (0/1)", 0, 1, 0}, {"cr_style", "Şekil", 0, 8, 0, SHAPES},
             {"cr_len", "Uzunluk", 1, 15, 4}, {"cr_gap", "Boşluk", 0, 10, 2}, {"cr_th", "Kalınlık", 1, 5, 1},
+            {"cr_rx", "Oval genişlik", 2, 20, 7}, {"cr_ry", "Oval yükseklik", 2, 20, 4}, {"cr_a", "Saydamlık", 2, 10, 10},
             {"cr_r", "Kırmızı", 0, 255, 170}, {"cr_g", "Yeşil", 0, 255, 90}, {"cr_b", "Mavi", 0, 255, 255},
-            {"cr_dot", "Orta nokta (0/1)", 0, 1, 0}, {"cr_out", "Siyah kenar (0/1)", 0, 1, 1}};
+            {"cr_dot", "Orta nokta (0/1)", 0, 1, 0}, {"cr_out", "Kenar", 0, 4, 1, EDGES}};
     private final Screen parent;
     private final Object[][] rows;
 
@@ -89,8 +92,17 @@ public class SliderScreen extends Screen {
     public void render(DrawContext c, int mx, int my, float delta) {
         Theme.panel(c, 4, 4, rows.length > 8 ? 312 : 158, 232, title.getString());
         if (rows == CROSS) {
-            c.fill(width - 74, 24, width - 14, 84, 0x80100820);
-            Crosshair.draw(c, width - 44, 54);
+            int px = width - 140, py = 36;
+            Theme.box(c, px - 3, py - 3, 126, 126, 0xFF8A3CFF, 0xFF3A6CFF, 0xFFC3ADFF);
+            for (int i = 0; i < 100; i++)
+                c.fill(px + i % 10 * 12, py + i / 10 * 12, px + i % 10 * 12 + 12, py + i / 10 * 12 + 12,
+                        (i % 10 + i / 10) % 2 == 0 ? 0xFF6A7A8C : 0xFF4A5666);
+            var m = c.getMatrices();
+            m.push();
+            m.translate(px + 60, py + 60, 0);
+            m.scale(2.5f, 2.5f, 1);
+            Crosshair.draw(c, 0, 0);
+            m.pop();
         }
         super.render(c, mx, my, delta);
     }

@@ -13,6 +13,7 @@ import java.util.ArrayList;
 
 public class PackScreen extends Screen {
     private static final String[][] PACKS = {
+            {"rushcraft", "RushCraft"}, {"navelya", "Navelya"}, {"avenor", "Avenor"}, {"boxpvp", "BoxPvP"}, {"elybox", "ElyBox"},
             {"sw_red", "Kızıl Kılıçlar"},
             {"sw_blue", "Buz Kılıçlar"},
             {"sw_green", "Zümrüt Kılıçlar"},
@@ -35,25 +36,40 @@ public class PackScreen extends Screen {
         this.parent = parent;
     }
 
-    private Text label(String[] p) {
-        boolean on = client.getResourcePackManager().getEnabledNames().contains("vexora_ek:" + p[0]);
-        return Text.literal(p[1] + (on ? ": Açık" : ": Kapalı"));
+    private static int page;
+
+    /** Every VEXORA pack, from the main mod and from this one. */
+    private java.util.List<net.minecraft.resource.ResourcePackProfile> packs() {
+        return client.getResourcePackManager().getProfiles().stream().filter(p -> p.getName().startsWith("vexora")).toList();
+    }
+
+    private Text label(net.minecraft.resource.ResourcePackProfile p) {
+        boolean on = client.getResourcePackManager().getEnabledNames().contains(p.getName());
+        String name = p.getDisplayName().getString().replace("VEXORA ", "");
+        return Text.literal((on ? "✓ " : "") + name);
     }
 
     @Override
     protected void init() {
-        for (int i = 0; i < PACKS.length; i++) {
-            String[] p = PACKS[i];
+        var all = packs();
+        int pages = Math.max(1, (all.size() + 11) / 12);
+        page = Math.floorMod(page, pages);
+        for (int i = 0; i < 12 && page * 12 + i < all.size(); i++) {
+            var p = all.get(page * 12 + i);
             addDrawableChild(ButtonWidget.builder(label(p), b -> {
                 var manager = client.getResourcePackManager();
                 var names = new ArrayList<>(manager.getEnabledNames());
-                if (!names.remove("vexora_ek:" + p[0])) names.add("vexora_ek:" + p[0]);
+                if (!names.remove(p.getName())) names.add(p.getName());
                 manager.setEnabledProfiles(names);
                 client.options.refreshResourcePacks(manager);
+                clearAndInit();
             }).dimensions(width / 2 - 154 + i % 2 * 156, 30 + i / 2 * 24, 152, 20).build());
         }
-        addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close())
-                .dimensions(width / 2 - 60, 34 + (PACKS.length + 1) / 2 * 24, 120, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Sayfa " + (page + 1) + "/" + pages), b -> {
+            page++;
+            clearAndInit();
+        }).dimensions(width / 2 + 2, 178, 152, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close()).dimensions(width / 2 - 154, 178, 152, 20).build());
     }
 
     @Override
