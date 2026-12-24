@@ -1,6 +1,6 @@
 package com.vexora;
 
-import net.minecraft.client.gui.DrawContext;
+import com.vexora.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -38,11 +38,12 @@ public class SkinScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext c, int mx, int my, float delta) {
-        renderBackgroundTexture(c);
+    public void render(net.minecraft.client.util.math.MatrixStack matrices_, int mx, int my, float delta) {
+        var c = new com.vexora.DrawContext(matrices_);
+        renderBackgroundTexture(c.getMatrices());
         c.drawCenteredTextWithShadow(textRenderer, title, width / 2, 20, 0xFFFFFF);
         c.drawCenteredTextWithShadow(textRenderer, Ui.t(Skins.status), width / 2, 172, 0xC9B8FF);
-        super.render(c, mx, my, delta);
+        super.render(c.getMatrices(), mx, my, delta);
     }
 
     @Override

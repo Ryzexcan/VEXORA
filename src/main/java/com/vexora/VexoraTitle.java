@@ -1,6 +1,6 @@
 package com.vexora;
 
-import net.minecraft.client.gui.DrawContext;
+import com.vexora.DrawContext;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -41,7 +41,8 @@ public class VexoraTitle extends Screen {
     }
 
     @Override
-    public void render(DrawContext c, int mx, int my, float delta) {
+    public void render(net.minecraft.client.util.math.MatrixStack matrices_, int mx, int my, float delta) {
+        var c = new com.vexora.DrawContext(matrices_);
         float t = intro();
         if (t < 2.8f) {
             drawIntro(c, t);
@@ -59,7 +60,7 @@ public class VexoraTitle extends Screen {
             c.drawBorder(x, y, 160, 20, 0x805B4BB5);
             c.drawCenteredTextWithShadow(textRenderer, Ui.t(ITEMS[i]), width / 2, y + 6, 0xFFFFFF);
         }
-        c.drawTextWithShadow(textRenderer, "VEXORA CLIENT 1.20.1", 4, height - 12, 0x8E86B8);
+        c.drawTextWithShadow(textRenderer, "VEXORA CLIENT 1.19.4", 4, height - 12, 0x8E86B8);
     }
 
     @Override

@@ -135,7 +135,8 @@ public class VexoraClient implements ClientModInitializer {
             return false;
         });
 
-        HudRenderCallback.EVENT.register((ctx, delta) -> {
+        HudRenderCallback.EVENT.register((ms_ctx, delta) -> {
+            var ctx = new com.vexora.DrawContext(ms_ctx);
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.player == null || mc.options.hudHidden || mc.options.debugEnabled
                     || mc.currentScreen instanceof EditScreen

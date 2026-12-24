@@ -1,0 +1,63 @@
+package com.vexoraek.mixin;
+
+import com.vexoraek.Config;
+import com.vexoraek.Crosshair;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(net.minecraft.client.gui.screen.SplashOverlay.class)
+public abstract class LogoSplashMixin {
+    @Shadow private long reloadCompleteTime;
+    @Shadow private void renderProgressBar(net.minecraft.client.util.math.MatrixStack c_, int x1, int y1, int x2, int y2, float opacity) {}
+    @Unique private static Identifier vexoraLogo;
+    @Unique private static long vexoraStart;
+
+    /** Mojang's red background becomes purple blue, also while it fades. */
+    @Redirect(method = "render", require = 0, at = @At(value = "INVOKE", remap = false,
+            target = "Ljava/util/function/IntSupplier;getAsInt()I"))
+    private int brand(java.util.function.IntSupplier supplier) {
+        return 0xFF231474;
+    }
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void splash(net.minecraft.client.util.math.MatrixStack c_, int mx, int my, float delta, CallbackInfo ci) {
+        var c = new com.vexora.DrawContext(c_);
+        long now = net.minecraft.util.Util.getMeasuringTimeMs();
+        float a = reloadCompleteTime < 0 ? 1f : Math.max(0f, 1f - (now - reloadCompleteTime) / 1000f);
+        if (a <= 0.02f) {
+            vexoraStart = 0;
+            return;
+        }
+        if (vexoraLogo == null) {
+            try (var in = LogoSplashMixin.class.getResourceAsStream("/assets/vexora/textures/logo.png")) {
+                if (in == null) return;
+                var id = new Identifier("vexora_ek", "splash_logo");
+                net.minecraft.client.MinecraftClient.getInstance().getTextureManager().registerTexture(id,
+                        new net.minecraft.client.texture.NativeImageBackedTexture(net.minecraft.client.texture.NativeImage.read(in)));
+                vexoraLogo = id;
+            } catch (java.io.IOException e) {
+                return;
+            }
+        }
+        if (vexoraStart == 0) vexoraStart = now;
+        int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
+        int alpha = (int) (a * 255) << 24;
+        c.fillGradient(0, 0, w, h, alpha | 0x3A1078, alpha | 0x0A2A8C);
+        float t = Math.min(1f, (now - vexoraStart) / 900f);
+        float ease = 1 - (1 - t) * (1 - t) * (1 - t);
+        int size = 96 + (int) (12 * ease);
+        int cy = h / 2 - 20;
+        int n = com.vexoraek.Looks.neon(0);
+        com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+        c.setShaderColor((n >> 16 & 255) / 255f, (n >> 8 & 255) / 255f, 1, a * ease);
+        c.drawTexture(vexoraLogo, w / 2 - size / 2, cy - size / 2, size, size, 0, 0, 256, 256, 256, 256);
+        c.setShaderColor(1, 1, 1, 1);
+        int half = (int) (Math.min(w * 0.75, h) * 0.5);
+        int by = (int) (h * 0.8325);
+        renderProgressBar(c_, w / 2 - half, by - 5, w / 2 + half, by + 5, a);
+    }
+}

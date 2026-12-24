@@ -1,6 +1,6 @@
 package com.vexora;
 
-import net.minecraft.client.gui.DrawContext;
+import com.vexora.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
@@ -15,7 +15,8 @@ public class EditScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mx, int my, float delta) {
+    public void render(net.minecraft.client.util.math.MatrixStack matrices_, int mx, int my, float delta) {
+        var ctx = new com.vexora.DrawContext(matrices_);
         Hud.render(ctx);
         for (int[] b : Hud.boxes.values()) ctx.drawBorder(b[0], b[1], b[2], b[3], 0xFF9D6BFF);
         ctx.drawCenteredTextWithShadow(textRenderer, "Kutuları sürükle, bitince buraya dokun", width / 2, height / 2, 0xFFFFFF);

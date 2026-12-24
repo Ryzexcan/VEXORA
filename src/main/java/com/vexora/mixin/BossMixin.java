@@ -1,5 +1,6 @@
 package com.vexora.mixin;
 
+
 import com.vexora.VexoraClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 @Mixin(net.minecraft.client.gui.hud.BossBarHud.class)
 public class BossMixin {
     @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-    private void vexora(net.minecraft.client.gui.DrawContext ctx, CallbackInfo ci) {
+    private void vexora(net.minecraft.client.util.math.MatrixStack ctx, CallbackInfo ci) {
         if (VexoraClient.on("Boss Bar Kapat")) ci.cancel();
     }
 }

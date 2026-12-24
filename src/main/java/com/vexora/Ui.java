@@ -1,6 +1,6 @@
 package com.vexora;
 
-import net.minecraft.client.gui.DrawContext;
+import com.vexora.DrawContext;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;

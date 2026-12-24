@@ -1,6 +1,6 @@
 package com.vexora;
 
-import net.minecraft.client.gui.DrawContext;
+import com.vexora.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -79,7 +79,8 @@ public class MenuScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext c, int mx, int my, float delta) {
+    public void render(net.minecraft.client.util.math.MatrixStack matrices_, int mx, int my, float delta) {
+        var c = new com.vexora.DrawContext(matrices_);
         c.fillGradient(0, 0, width, height, 0x90180A38, 0x90081C48);
         int w = cw * 4 + 92, h = ch * 4 + 36;
         panel(c, left, top, w, h, 0xF4100B1F, 0xF40B1026);
@@ -127,7 +128,7 @@ public class MenuScreen extends Screen {
             panel(c, x + 4, y + ch - 18, cw - 12, 12, lit ? 0xFF6D3BE0 : 0xFF2A2545, lit ? 0xFF3A5BE0 : 0xFF232040);
             c.drawCenteredTextWithShadow(textRenderer, Ui.t(state), x + (cw - 4) / 2, y + ch - 16, lit ? 0xFFFFFF : 0x8E86B8);
         }
-        super.render(c, mx, my, delta);
+        super.render(c.getMatrices(), mx, my, delta);
     }
 
     @Override
