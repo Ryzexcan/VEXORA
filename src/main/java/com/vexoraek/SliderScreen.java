@@ -26,6 +26,10 @@ public class SliderScreen extends Screen {
     public static final Object[][] SLOT = {{"sl_on", "Slot rengi (0/1)", 0, 1, 0}, {"sl_bar", "Alt barda da (0/1)", 0, 1, 1},
             {"sl_empty", "Boş slotlar (0/1)", 0, 1, 0}, {"sl_r", "Kırmızı", 0, 255, 140}, {"sl_g", "Yeşil", 0, 255, 80},
             {"sl_b", "Mavi", 0, 255, 255}, {"sl_a", "Yoğunluk", 1, 10, 4}};
+    public static final Object[][] THEME = {{"th_r", "Kırmızı", 0, 255, 140}, {"th_g", "Yeşil", 0, 255, 80},
+            {"th_b", "Mavi", 0, 255, 255}, {"th_a", "Panel koyuluğu (saydamlık)", 2, 10, 10}};
+    private static final String[] GLINT = {"Kapalı", "Kılıç ve aletler", "Tüm eşyalar"};
+    public static final Object[][] ITEM = {{"glint", "Eşya parlatıcı", 0, 2, 0, GLINT}, {"fovfx", "Dinamik FOV (0 kapalı)", 0, 10, 10}};
     private final Screen parent;
     private final Object[][] rows;
 
@@ -87,6 +91,12 @@ public class SliderScreen extends Screen {
         @Override
         protected void applyValue() {
             Config.set(key, number());
+            if (key.equals("th_r") || key.equals("th_g") || key.equals("th_b")) Config.set("theme", Looks.CUSTOM);
+            if (key.equals("fovfx")) {
+                var options = net.minecraft.client.MinecraftClient.getInstance().options;
+                options.getFovEffectScale().setValue(number() / 10.0);
+                options.write();
+            }
             if (key.equals("cr_on") && number() == 1) Ek.theirs("cross", "0");
         }
     }

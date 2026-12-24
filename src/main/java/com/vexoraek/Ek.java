@@ -2,6 +2,7 @@ package com.vexoraek;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
@@ -89,6 +90,20 @@ public class Ek implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
+            if (!screen.getClass().getName().equals("com.vexora.VexoraTitle")) return;
+            ScreenEvents.afterRender(screen).register((s, c, mx, my, d) -> {
+                boolean hot = mx >= 4 && mx < 70 && my >= h - 24 && my < h - 6;
+                Theme.box(c, 4, h - 24, 66, 18, hot ? 0xF07C3AED : 0xC0150F2B, hot ? 0xF03B66F5 : 0xC0101838, 0);
+                c.fill(10, h - 19, 18, h - 11, 0xFF000000 | (Looks.theme() == 0 ? Looks.neon(0) : Looks.accent(Looks.theme())));
+                c.drawText(mc.textRenderer, Theme.t("Renk"), 24, h - 19, 0xFFFFFFFF, false);
+            });
+            ScreenMouseEvents.allowMouseClick(screen).register((s, mx, my, button) -> {
+                if (mx < 4 || mx >= 70 || my < h - 24 || my >= h - 6) return true;
+                mc.setScreen(new ThemeScreen(s));
+                return false;
+            });
+        });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (!screen.getClass().getName().startsWith("com.vexora.")) return;
             for (var widget : Screens.getButtons(screen))

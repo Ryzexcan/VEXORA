@@ -53,18 +53,13 @@ public abstract class LogoSplashMixin {
         int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
         int alpha = (int) (a * 255) << 24;
         c.fillGradient(0, 0, w, h, alpha | 0x3A1078, alpha | 0x0A2A8C);
-        float t = Math.min(1f, (now - vexoraStart) / 1400f);
-        float back = 1 + 2.7f * (float) Math.pow(t - 1, 3) + 1.7f * (float) Math.pow(t - 1, 2);
-        int size = Math.max(1, (int) (110 * back));
-        float pulse = 0.5f + 0.5f * (float) Math.sin(now / 250.0);
-        int cy = h / 2 - 20 + (int) ((1 - t) * 30);
+        float t = Math.min(1f, (now - vexoraStart) / 900f);
+        float ease = 1 - (1 - t) * (1 - t) * (1 - t);
+        int size = 96 + (int) (12 * ease);
+        int cy = h / 2 - 20;
+        int n = com.vexoraek.Looks.neon(0);
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-        for (int i = 3; i > 0; i--) {
-            int s = size + i * 8;
-            c.setShaderColor(0.6f, 0.4f, 1f, a * t * 0.1f * (0.5f + pulse));
-            c.drawTexture(vexoraLogo, w / 2 - s / 2, cy - s / 2, s, s, 0, 0, 256, 256, 256, 256);
-        }
-        c.setShaderColor(1, 1, 1, a * t);
+        c.setShaderColor((n >> 16 & 255) / 255f, (n >> 8 & 255) / 255f, 1, a * ease);
         c.drawTexture(vexoraLogo, w / 2 - size / 2, cy - size / 2, size, size, 0, 0, 256, 256, 256, 256);
         c.setShaderColor(1, 1, 1, 1);
         int half = (int) (Math.min(w * 0.75, h) * 0.5);
