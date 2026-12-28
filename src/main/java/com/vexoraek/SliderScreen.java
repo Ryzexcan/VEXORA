@@ -30,6 +30,7 @@ public class SliderScreen extends Screen {
             {"th_b", "Mavi", 0, 255, 255}, {"th_a", "Panel koyuluğu (saydamlık)", 2, 10, 10}};
     private static final String[] GLINT = {"Kapalı", "Kılıç ve aletler", "Tüm eşyalar"};
     public static final Object[][] ITEM = {{"glint", "Eşya parlatıcı", 0, 2, 0, GLINT}, {"fovfx", "Dinamik FOV (0 kapalı)", 0, 10, 10}};
+    public static final Object[][] PLAY = {{"physics", "Eşya fiziği (0/1)", 0, 1, 0}, {"clearbox", "Sade hitbox (0/1)", 0, 1, 0}};
     private final Screen parent;
     private final Object[][] rows;
 

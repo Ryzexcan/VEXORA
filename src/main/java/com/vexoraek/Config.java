@@ -17,6 +17,10 @@ public class Config {
         }
     }
 
+    public static java.util.Set<String> keys() {
+        return P.stringPropertyNames();
+    }
+
     public static int get(String key, int def) {
         try { return Integer.parseInt(P.getProperty(key, "" + def)); }
         catch (NumberFormatException e) { return def; }

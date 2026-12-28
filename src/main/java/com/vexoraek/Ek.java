@@ -90,6 +90,21 @@ public class Ek implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ModTab.register();
+        boolean[] started = {false};
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (started[0] || mc.getOverlay() != null) return;
+            started[0] = true;
+            if (Fresh.fresh) {
+                for (String n : com.vexora.VexoraClient.MODS)
+                    com.vexora.VexoraClient.config.setProperty(n, String.valueOf(n.equals("FPS Modu") || n.equals("Özel Ana Menü")));
+                com.vexora.VexoraClient.save();
+            }
+            if (Config.get("installed", 0) == 0) {
+                Config.set("installed", 1);
+                FontScreen.choose(mc, "font_poppins");
+            }
+        });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (!screen.getClass().getName().equals("com.vexora.VexoraTitle")) return;
             ScreenEvents.afterRender(screen).register((s, c, mx, my, d) -> {

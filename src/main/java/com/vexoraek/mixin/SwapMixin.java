@@ -33,7 +33,10 @@ public class SwapMixin {
                     vexoraMoves.put(to, new long[]{from.x - to.x, from.y - to.y, System.currentTimeMillis()});
                     break;
                 }
-        for (var s : slots) vexoraSeen.put(s, s.getStack().copy());
+        for (var s : slots) {
+            var old = vexoraSeen.get(s);
+            if (old == null || !net.minecraft.item.ItemStack.areEqual(old, s.getStack())) vexoraSeen.put(s, s.getStack().copy());
+        }
     }
 
     @Inject(method = "drawSlot", at = @At("HEAD"))
