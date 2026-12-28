@@ -16,6 +16,13 @@ public class TitleMixin {
     @Shadow(remap = false) @Final private java.util.List<?> quickServers;
     @org.spongepowered.asm.mixin.Unique private static boolean vexoraTip;
 
+    @Redirect(method = "method_25394", require = 0, remap = false, at = @At(value = "INVOKE", remap = false,
+            target = "Lcom/vexora/Ui;drawCenter(Lnet/minecraft/class_332;Lnet/minecraft/class_327;Ljava/lang/String;III)V"))
+    private void version(DrawContext c, net.minecraft.client.font.TextRenderer tr, String s, int x, int y, int color) {
+        var t = com.vexoraek.Theme.t(s.replace("8.2", "9.4"));
+        c.drawText(tr, t, x - tr.getWidth(t) / 2, y, color, false);
+    }
+
     @Redirect(method = "method_25394", require = 0, remap = false, at = @At(value = "INVOKE", remap = false, target = "Ljava/lang/Math;sin(D)D"))
     private double still(double value) {
         return 0;

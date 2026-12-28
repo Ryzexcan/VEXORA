@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(net.minecraft.client.gui.screen.SplashOverlay.class)
 public abstract class LogoSplashMixin {
     @Shadow private long reloadCompleteTime;
+    @Shadow private float progress;
     @Shadow private void renderProgressBar(DrawContext c, int x1, int y1, int x2, int y2, float opacity) {}
     @Unique private static Identifier vexoraLogo;
     @Unique private static long vexoraStart;
@@ -28,6 +29,16 @@ public abstract class LogoSplashMixin {
     @Redirect(method = "render", require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/DrawContext;drawTexture(Lnet/minecraft/util/Identifier;IIIIFFIIII)V"))
     private void noMojang(DrawContext c, Identifier id, int x, int y, int w, int h, float u, float v, int rw, int rh, int tw, int th) {
+    }
+
+    @Unique
+    private static void vexoraPill(DrawContext c, int x, int y, int w, int h, int color) {
+        float r = h / 2f;
+        for (int row = 0; row < h; row++) {
+            float off = Math.abs(row + 0.5f - r);
+            int inset = Math.round(r - (float) Math.sqrt(Math.max(0, r * r - off * off)));
+            c.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
+        }
     }
 
     @Inject(method = "render", at = @At("TAIL"))
@@ -64,6 +75,15 @@ public abstract class LogoSplashMixin {
         c.setShaderColor(1, 1, 1, 1);
         int half = (int) (Math.min(w * 0.75, h) * 0.5);
         int by = (int) (h * 0.8325);
-        renderProgressBar(c, w / 2 - half, by - 5, w / 2 + half, by + 5, a);
+        // a pill shaped bar, drawn at real screen pixels so the ends stay round
+        float g = (float) net.minecraft.client.MinecraftClient.getInstance().getWindow().getScaleFactor();
+        var m = c.getMatrices();
+        m.push();
+        m.scale(1 / g, 1 / g, 1);
+        int left = (int) ((w / 2 - half) * g), top = (int) ((by - 4) * g), length = (int) (half * 2 * g), thick = (int) (8 * g);
+        vexoraPill(c, left, top, length, thick, (int) (a * 90) << 24 | 0xFFFFFF);
+        int filled = Math.max(thick, (int) (length * Math.min(1f, progress)));
+        vexoraPill(c, left, top, filled, thick, (int) (a * 255) << 24 | n);
+        m.pop();
     }
 }

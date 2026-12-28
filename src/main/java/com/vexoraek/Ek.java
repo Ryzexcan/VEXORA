@@ -112,8 +112,15 @@ public class Ek implements ClientModInitializer {
                 Theme.box(c, 4, h - 24, 66, 18, hot ? 0xF07C3AED : 0xC0150F2B, hot ? 0xF03B66F5 : 0xC0101838, 0);
                 c.fill(10, h - 19, 18, h - 11, 0xFF000000 | (Looks.theme() == 0 ? Looks.neon(0) : Looks.accent(Looks.theme())));
                 c.drawText(mc.textRenderer, Theme.t("Renk"), 24, h - 19, 0xFFFFFFFF, false);
+                boolean fresh = mx >= 4 && mx < 84 && my >= h - 46 && my < h - 28;
+                Theme.box(c, 4, h - 46, 80, 18, fresh ? 0xF07C3AED : 0xE04A22B0, fresh ? 0xF03B66F5 : 0xE02442A8, 0);
+                c.drawText(mc.textRenderer, Theme.t("Yenilikler"), 16, h - 41, 0xFFFFFFFF, false);
             });
             ScreenMouseEvents.allowMouseClick(screen).register((s, mx, my, button) -> {
+                if (mx >= 4 && mx < 84 && my >= h - 46 && my < h - 28) {
+                    mc.setScreen(new NewScreen(s));
+                    return false;
+                }
                 if (mx < 4 || mx >= 70 || my < h - 24 || my >= h - 6) return true;
                 mc.setScreen(new ThemeScreen(s));
                 return false;
