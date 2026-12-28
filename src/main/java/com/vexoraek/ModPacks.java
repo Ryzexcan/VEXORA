@@ -38,7 +38,7 @@ public class ModPacks extends BaseScreen {
     protected void init() {
         int x = width / 2 - 110;
         button("FPS ModPack kur", x, 28, 220, () -> {
-            com.vexora.VexoraClient.config.setProperty("FPS Modu", "true");
+            Theirs.config().setProperty("FPS Modu", "true");
             client.options.getEntityDistanceScaling().setValue(0.75);
             client.options.write();
             install(FPS);
@@ -46,7 +46,7 @@ public class ModPacks extends BaseScreen {
         button("Sodium ekle (bazı telefonlarda çökertir)", x, 50, 220, () -> install(SODIUM));
         button("PvP ModPack kur", x, 72, 220, () -> {
             for (String n : new String[]{"Tuşlar", "Zırh", "Efektler", "Tıklama Hızı", "Otomatik Koşu", "Ateş Kapat", "Totem Sayacı"})
-                com.vexora.VexoraClient.config.setProperty(n, "true");
+                Theirs.config().setProperty(n, "true");
             var manager = client.getResourcePackManager();
             var names = new ArrayList<>(manager.getEnabledNames());
             if (!names.contains("vexora_ek:boxpvp")) names.add("vexora_ek:boxpvp");

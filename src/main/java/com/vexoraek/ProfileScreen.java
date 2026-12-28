@@ -29,8 +29,8 @@ public class ProfileScreen extends BaseScreen {
         button("Kodumu kopyala", width / 2 - 100, 40, 200, () -> {
             try {
                 Properties all = new Properties();
-                com.vexora.VexoraClient.config.stringPropertyNames().stream().filter(ProfileScreen::shared)
-                        .forEach(k -> all.setProperty("a." + k, com.vexora.VexoraClient.config.getProperty(k)));
+                Theirs.config().stringPropertyNames().stream().filter(ProfileScreen::shared)
+                        .forEach(k -> all.setProperty("a." + k, Theirs.config().getProperty(k)));
                 Config.keys().stream().filter(ProfileScreen::shared).forEach(k -> all.setProperty("b." + k, Config.text(k)));
                 var bytes = new ByteArrayOutputStream();
                 try (var out = new OutputStreamWriter(new DeflaterOutputStream(bytes), StandardCharsets.UTF_8)) {
@@ -54,10 +54,10 @@ public class ProfileScreen extends BaseScreen {
                 all.load(new StringReader(new String(raw, StandardCharsets.UTF_8)));
                 for (String k : all.stringPropertyNames()) {
                     if (k.length() < 3 || !shared(k.substring(2))) continue;
-                    if (k.startsWith("a.")) com.vexora.VexoraClient.config.setProperty(k.substring(2), all.getProperty(k));
+                    if (k.startsWith("a.")) Theirs.config().setProperty(k.substring(2), all.getProperty(k));
                     if (k.startsWith("b.")) Config.setText(k.substring(2), all.getProperty(k));
                 }
-                com.vexora.VexoraClient.save();
+                Theirs.save();
                 status = "Profil yüklendi";
             } catch (IOException | IllegalArgumentException e) {
                 status = "Geçerli bir VEXORA kodu yok";

@@ -49,7 +49,7 @@ public class ModTab {
                     f.setAccessible(true);
                     String module = (String) f.get(screen);
                     ScreenEvents.afterRender(screen).register((s, c, mx, my, d) -> {
-                        var p = com.vexora.VexoraClient.config;
+                        var p = Theirs.config();
                         float k = new float[]{1f, 1.25f, 1.5f, 0.75f}[number(p.getProperty(module + ".scale")) % 4];
                         int color = new int[]{0xFFC9B8FF, 0xFFFFFFFF, 0xFF6FA8FF, 0xFF6FFF9A, 0xFFFF8AD8}[number(p.getProperty(module + ".tint")) % 5];
                         var t = Theme.t(module + ": 123");

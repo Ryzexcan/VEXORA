@@ -96,9 +96,9 @@ public class Ek implements ClientModInitializer {
             if (started[0] || mc.getOverlay() != null) return;
             started[0] = true;
             if (Fresh.fresh) {
-                for (String n : com.vexora.VexoraClient.MODS)
-                    com.vexora.VexoraClient.config.setProperty(n, String.valueOf(n.equals("FPS Modu") || n.equals("Özel Ana Menü")));
-                com.vexora.VexoraClient.save();
+                for (String n : Theirs.mods())
+                    Theirs.config().setProperty(n, String.valueOf(n.equals("FPS Modu") || n.equals("Özel Ana Menü")));
+                Theirs.save();
             }
             if (Config.get("installed", 0) == 0) {
                 Config.set("installed", 1);
