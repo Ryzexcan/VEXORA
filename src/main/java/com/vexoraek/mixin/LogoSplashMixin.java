@@ -17,6 +17,7 @@ public abstract class LogoSplashMixin {
     @Shadow private void renderProgressBar(DrawContext c, int x1, int y1, int x2, int y2, float opacity) {}
     @Unique private static Identifier vexoraLogo;
     @Unique private static long vexoraStart;
+    @Unique private static Identifier vexoraWord;
 
     /** Mojang's red background becomes purple blue, also while it fades. */
     @Redirect(method = "render", require = 0, at = @At(value = "INVOKE", remap = false,
@@ -72,6 +73,23 @@ public abstract class LogoSplashMixin {
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();
         c.setShaderColor((n >> 16 & 255) / 255f, (n >> 8 & 255) / 255f, 1, a * ease);
         c.drawTexture(vexoraLogo, w / 2 - size / 2, cy - size / 2, size, size, 0, 0, 256, 256, 256, 256);
+        if (vexoraWord == null) {
+            try (var in = LogoSplashMixin.class.getResourceAsStream("/assets/vexora_ek/word.png")) {
+                if (in != null) {
+                    var id = new Identifier("vexora_ek", "splash_word");
+                    net.minecraft.client.MinecraftClient.getInstance().getTextureManager().registerTexture(id,
+                            new net.minecraft.client.texture.NativeImageBackedTexture(net.minecraft.client.texture.NativeImage.read(in)));
+                    vexoraWord = id;
+                }
+            } catch (java.io.IOException e) {
+                System.err.println("VEXORA yazisi okunamadi: " + e);
+            }
+        }
+        if (vexoraWord != null) {
+            float late = Math.max(0f, Math.min(1f, (now - vexoraStart - 350) / 700f));
+            c.setShaderColor((n >> 16 & 255) / 255f, (n >> 8 & 255) / 255f, 1, a * late);
+            c.drawTexture(vexoraWord, w / 2 - 75, cy + size / 2 + (int) (8 * (1 - late)), 150, 28, 0, 0, 512, 96, 512, 96);
+        }
         c.setShaderColor(1, 1, 1, 1);
         int half = (int) (Math.min(w * 0.75, h) * 0.5);
         int by = (int) (h * 0.8325);

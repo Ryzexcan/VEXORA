@@ -19,7 +19,7 @@ public class TitleMixin {
     @Redirect(method = "method_25394", require = 0, remap = false, at = @At(value = "INVOKE", remap = false,
             target = "Lcom/vexora/Ui;drawCenter(Lnet/minecraft/class_332;Lnet/minecraft/class_327;Ljava/lang/String;III)V"))
     private void version(DrawContext c, net.minecraft.client.font.TextRenderer tr, String s, int x, int y, int color) {
-        var t = com.vexoraek.Theme.t(s.replace("8.2", "9.4"));
+        var t = com.vexoraek.Theme.t(s.replace("8.2", "9.5"));
         c.drawText(tr, t, x - tr.getWidth(t) / 2, y, color, false);
     }
 

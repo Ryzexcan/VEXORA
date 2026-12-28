@@ -51,13 +51,14 @@ public class Looks {
                 0xFF5CF0FF, 0xFFFFFFFF}[t];
     }
 
-    /** No outlines at all, except a faint one under the pointer. */
+    /** A neon outline on everything, brighter under the pointer. */
     public static int border(int x, int y, int w, int h) {
         var mc = MinecraftClient.getInstance();
         if (mc.currentScreen == null) return 0;
         double mx = mc.mouse.getX() * mc.getWindow().getScaledWidth() / mc.getWindow().getWidth();
         double my = mc.mouse.getY() * mc.getWindow().getScaledHeight() / mc.getWindow().getHeight();
-        if (mx < x || mx >= x + w || my < y || my >= y + h || w > 300 && h > 100) return 0;
-        return 0x70000000 | (theme() == 0 ? 0x9F85FF : accent(theme()));
+        boolean hot = mx >= x && mx < x + w && my >= y && my < y + h && !(w > 300 && h > 100);
+        int rgb = theme() == 0 ? neon((x + y) * 0.01f) : accent(theme());
+        return (hot ? 0xF0000000 : 0x8C000000) | rgb;
     }
 }

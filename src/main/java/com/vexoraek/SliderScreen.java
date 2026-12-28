@@ -78,7 +78,7 @@ public class SliderScreen extends Screen {
         public void renderButton(DrawContext c, int mx, int my, float delta) {
             Theme.box(c, getX(), getY(), width, height, 0xF0171130, 0xF0121736, isSelected() ? 0xFF9F85FF : 0x506C5BD0);
             int fill = (int) ((width - 6) * value);
-            if (fill > 2) c.fillGradient(getX() + 3, getY() + 3, getX() + 3 + fill, getY() + height - 3, 0x907C3AED, 0x903B66F5);
+            if (fill > 2) Theme.box(c, getX() + 3, getY() + 3, Math.max(height - 6, fill), height - 6, 0xD07C3AED, 0xD03B66F5, 0);
             var font = net.minecraft.client.MinecraftClient.getInstance().textRenderer;
             var m = Theme.t(getMessage().getString());
             c.drawText(font, m, getX() + (width - font.getWidth(m)) / 2, getY() + 6, 0xFFFFFFFF, false);
@@ -104,6 +104,9 @@ public class SliderScreen extends Screen {
 
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
+        // without a world nothing redraws the screen, so old frames would show through
+        if (client.world == null) renderBackgroundTexture(c);
+        if (rows != CROSS) Preview.draw(c, rows, width - 170, 30);
         Theme.panel(c, 4, 4, rows.length > 8 ? 312 : 158, 232, title.getString());
         if (rows == CROSS) {
             int px = width - 140, py = 36;

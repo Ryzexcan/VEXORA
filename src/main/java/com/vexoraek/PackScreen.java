@@ -62,14 +62,14 @@ public class PackScreen extends Screen {
         page = Math.floorMod(page, pages);
         for (int i = 0; i < 12 && page * 12 + i < all.size(); i++) {
             var p = all.get(page * 12 + i);
-            addDrawableChild(ButtonWidget.builder(label(p), b -> {
+            addDrawableChild(ButtonWidget.builder(Text.literal("      " + label(p).getString()), b -> {
                 var manager = client.getResourcePackManager();
                 var names = new ArrayList<>(manager.getEnabledNames());
                 if (!names.remove(p.getName())) names.add(p.getName());
                 manager.setEnabledProfiles(names);
                 client.options.refreshResourcePacks(manager);
                 clearAndInit();
-            }).dimensions(width / 2 - 154 + i % 2 * 156, 30 + i / 2 * 24, 152, 20).build());
+            }).dimensions(width / 2 - 154 + i % 2 * 156, 26 + i / 2 * 25, 152, 23).build());
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Sayfa " + (page + 1) + "/" + pages), b -> {
             page++;
@@ -78,11 +78,31 @@ public class PackScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Geri"), b -> close()).dimensions(width / 2 - 154, 178, 152, 20).build());
     }
 
+    private static net.minecraft.item.Item picture(String id) {
+        var it = net.minecraft.item.Items.DIAMOND_SWORD;
+        if (id.endsWith(":rushcraft")) return net.minecraft.item.Items.NETHER_WART;
+        if (id.endsWith(":navelya")) return net.minecraft.item.Items.DRAGON_BREATH;
+        if (id.endsWith(":avenor")) return net.minecraft.item.Items.CRIMSON_FUNGUS;
+        if (id.endsWith(":boxpvp") || id.endsWith(":it_neon") || id.endsWith(":items")) return net.minecraft.item.Items.GOLDEN_APPLE;
+        if (id.endsWith(":elybox")) return net.minecraft.item.Items.ELYTRA;
+        if (id.endsWith(":bl_neon") || id.endsWith(":blocks")) return net.minecraft.item.Items.PURPLE_WOOL;
+        if (id.endsWith(":bl_soft")) return net.minecraft.item.Items.PINK_WOOL;
+        if (id.endsWith(":sw_red")) return net.minecraft.item.Items.REDSTONE;
+        if (id.endsWith(":sw_green")) return net.minecraft.item.Items.EMERALD;
+        if (id.endsWith(":sw_gold")) return net.minecraft.item.Items.GOLDEN_SWORD;
+        if (id.endsWith(":sw_pink")) return net.minecraft.item.Items.PINK_DYE;
+        return it;
+    }
+
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
         c.fill(0, 0, width, height, 0x90140A30);
-        Theme.panel(c, 4, 4, width - 8, height - 8, title.getString());
+        Theme.panel(c, 4, 4, width - 8, height - 8, "Doku Paketleri");
         super.render(c, mx, my, delta);
+        var all = packs();
+        for (int i = 0; i < 12 && page * 12 + i < all.size(); i++)
+            c.drawItem(new net.minecraft.item.ItemStack(picture(all.get(page * 12 + i).getName())),
+                    width / 2 - 150 + i % 2 * 156, 29 + i / 2 * 25);
     }
 
     @Override

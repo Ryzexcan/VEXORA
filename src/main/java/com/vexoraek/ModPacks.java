@@ -34,28 +34,40 @@ public class ModPacks extends BaseScreen {
         super(parent, "Fps/ModPack");
     }
 
+    private static final String[][] SHOWN = {{"sodium", "sodium", "Sodium", "Daha yüksek FPS"},
+            {"lithium", "lithium", "Lithium", "Oyun mantığını hızlandırır"}, {"ferrite-core", "ferritecore", "FerriteCore", "Daha az bellek"},
+            {"entityculling", "entityculling", "Entity Culling", "Görünmeyeni çizmez"}, {"immediatelyfast", "immediatelyfast", "ImmediatelyFast", "Hızlı HUD"},
+            {"appleskin", "appleskin", "AppleSkin", "Doygunluk gösterir"}, {"shulkerboxtooltip", "shulkerboxtooltip", "Shulker İpucu", "Kutu içini gösterir"},
+            {"zoomify", "zoomify", "Zoomify", "Yakınlaştırma"}, {"iris", "iris", "Iris", "Shader desteği"}, {"modmenu", "modmenu", "Mod Menu", "Mod listesi"}};
+
+    private static net.minecraft.item.Item picture(int i) {
+        var items = new net.minecraft.item.Item[]{net.minecraft.item.Items.FIREWORK_ROCKET, net.minecraft.item.Items.REDSTONE,
+                net.minecraft.item.Items.IRON_INGOT, net.minecraft.item.Items.ENDER_EYE, net.minecraft.item.Items.CLOCK,
+                net.minecraft.item.Items.GOLDEN_APPLE, net.minecraft.item.Items.SHULKER_BOX, net.minecraft.item.Items.SPYGLASS,
+                net.minecraft.item.Items.PRISMARINE_CRYSTALS, net.minecraft.item.Items.BOOK};
+        return items[i];
+    }
+
     @Override
     protected void init() {
-        int x = width / 2 - 110;
-        button("FPS ModPack kur", x, 28, 220, () -> {
+        for (int i = 0; i < SHOWN.length; i++) {
+            String[] mod = SHOWN[i];
+            boolean have = FabricLoader.getInstance().isModLoaded(mod[1]);
+            button(have ? "Kurulu" : "Kur", width / 2 - 154 + i % 2 * 156 + 110, 28 + i / 2 * 26, 40,
+                    () -> install(new String[][]{{mod[0], mod[1]}})).active = !have;
+        }
+        button("FPS paketi", width / 2 - 154, 160, 74, () -> {
             Theirs.config().setProperty("FPS Modu", "true");
-            client.options.getEntityDistanceScaling().setValue(0.75);
-            client.options.write();
+            Theirs.save();
             install(FPS);
         });
-        button("Sodium ekle (bazı telefonlarda çökertir)", x, 50, 220, () -> install(SODIUM));
-        button("PvP ModPack kur", x, 72, 220, () -> {
-            for (String n : new String[]{"Tuşlar", "Zırh", "Efektler", "Tıklama Hızı", "Otomatik Koşu", "Ateş Kapat", "Totem Sayacı"})
-                Theirs.config().setProperty(n, "true");
-            var manager = client.getResourcePackManager();
-            var names = new ArrayList<>(manager.getEnabledNames());
-            if (!names.contains("vexora_ek:boxpvp")) names.add("vexora_ek:boxpvp");
-            manager.setEnabledProfiles(names);
-            client.options.refreshResourcePacks(manager);
+        button("PvP paketi", width / 2 - 76, 160, 74, () -> {
+            for (String n : new String[]{"Tuşlar", "Zırh", "Efektler", "Tıklama Hızı", "Otomatik Koşu"}) Theirs.config().setProperty(n, "true");
+            Theirs.save();
             install(PVP);
         });
-        button("Paketin kurduğu modları sil", x, 94, 220, this::remove);
-        button("Geri", x, 122, 220, this::close);
+        button("Kurduklarımı sil", width / 2 + 2, 160, 74, this::remove);
+        button("Geri", width / 2 + 80, 160, 74, this::close);
     }
 
     private void remove() {
@@ -133,6 +145,22 @@ public class ModPacks extends BaseScreen {
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
         status = state;
-        super.render(c, mx, my, delta);
+        c.fill(0, 0, width, height, 0x90140A30);
+        Theme.panel(c, 4, 4, width - 8, height - 8, "Mod Kurulumu");
+        for (int i = 0; i < SHOWN.length; i++) {
+            int x = width / 2 - 154 + i % 2 * 156, y = 26 + i / 2 * 26;
+            Theme.box(c, x, y, 152, 23, 0xF01C1438, 0xF0121834, 0);
+            c.drawItem(new net.minecraft.item.ItemStack(picture(i)), x + 4, y + 3);
+            c.drawText(textRenderer, Theme.t(SHOWN[i][2]), x + 24, y + 3, 0xFFFFFFFF, false);
+            var m = c.getMatrices();
+            m.push();
+            m.translate(x + 24, y + 14, 0);
+            m.scale(0.7f, 0.7f, 1);
+            c.drawText(textRenderer, Theme.t(SHOWN[i][3]), 0, 0, 0xFF9A90C0, false);
+            m.pop();
+        }
+        c.drawCenteredTextWithShadow(textRenderer, status, width / 2, 184, 0xC9B8FF);
+        for (var child : children())
+            if (child instanceof net.minecraft.client.gui.widget.ClickableWidget w) w.render(c, mx, my, delta);
     }
 }
