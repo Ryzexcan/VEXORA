@@ -1,0 +1,1 @@
+{"schemaVersion": 1, "id": "ryzex", "version": "1.0.0", "name": "Ryzex Community", "environment": "client", "entrypoints": {"client": ["com.ryzex.Ryzex"]}, "mixins": ["ryzex.mixins.json"], "depends": {"minecraft": "1.19.4", "fabric-api": "*"}}
